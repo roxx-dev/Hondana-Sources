@@ -1,0 +1,16 @@
+{
+  "name": "hondana-sources",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Site scripts for the Hondana manga-source engine",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "sync-types": "cp ../Hondana/docs/source-api.d.ts types/hondana.d.ts"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

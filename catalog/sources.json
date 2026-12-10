@@ -1,0 +1,5 @@
+[
+  { "id": "guya-cubari", "title": "Guya (Cubari)", "domain": "guya.cubari.moe", "locale": "en", "nsfw": false, "status": "live", "engine": "guya", "script": "engines/guya.js" },
+  { "id": "hachirumi", "title": "Hachirumi", "domain": "hachirumi.com", "locale": "en", "nsfw": true, "status": "live", "engine": "guya", "script": "engines/guya.js" },
+  { "id": "danke-furs-lesen", "title": "Danke Fürs Lesen", "domain": "danke.moe", "locale": "en", "nsfw": false, "status": "live", "engine": "guya", "script": "engines/guya.js" }
+]
