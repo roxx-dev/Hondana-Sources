@@ -3,7 +3,7 @@
  *
  * The contract between the Hondana runtime (Rust, QuickJS-NG via rquickjs) and source scripts
  * (TypeScript, bundled to one ES2020 module per script by esbuild). This file is the single source
- * of truth: the runtime implements it, `hondana-sources/types/hondana.d.ts` is a copy of it.
+ * of truth: the runtime implements it, `Hondana-Sources/types/hondana.d.ts` is a copy of it.
  * Rules that types can't express are in `docs/SOURCES-RUNTIME.md`.
  *
  * Conventions
@@ -371,7 +371,13 @@ declare module "hondana" {
   export const signals: {
     liftSiteBlock(host: string): void;
     setCookie(domain: string, name: string, value: string): void;
+    /** Images on `host` or its subdomains need these headers (an `Origin`, a `User-Agent`…). */
     imageHeaders(host: string, headers: Record<string, string>): void;
+    /**
+     * When an image whose URL starts with `prefix` fails, try the URL with `prefix` swapped for
+     * each of `replacements` in order (sibling CDN hosts, or an original address).
+     */
+    imageFallback(prefix: string, replacements: string[]): void;
   };
 
   export const log: {

@@ -1,4 +1,4 @@
-# hondana-sources
+# Hondana-Sources
 
 TypeScript site scripts for [Hondana](../Hondana). Each script is bundled to one ES2020 module,
 listed in a signed `dist/index.json`, downloaded by the apps and run in Hondana's embedded QuickJS
