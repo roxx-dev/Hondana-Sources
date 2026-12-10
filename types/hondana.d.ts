@@ -158,7 +158,7 @@ declare module "hondana" {
     readonly listPageSize: number;
 
     getList(offset: number, order: SortOrder, filter: ListFilter): Promise<MangaInput[]>;
-    /** Returned fields are merged onto `manga`; the title's id never changes. */
+    /** Returned fields are merged onto `manga` (omit a field to keep it, `null` clears it); the title's id never changes. */
     getDetails(manga: Manga): Promise<MangaInput>;
     getPages(chapter: Chapter): Promise<PageInput[]>;
     /** Resolve a page to its image URL just before it loads. Default: `page.url`. */
