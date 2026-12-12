@@ -39,7 +39,7 @@ generated=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("dist/ind
 
 # Fill a temporary worktree of gh-pages (created empty on first use) with exactly dist/.
 pages=$(mktemp -d)
-trap 'git worktree remove --force "$pages" >/dev/null 2>&1 || true; rm -rf "$pages"' EXIT
+trap 'git worktree remove --force "$pages" >/dev/null 2>&1 || true; rm -rf "$pages"; git branch -D gh-pages-new >/dev/null 2>&1 || true' EXIT
 if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
   git fetch -q origin gh-pages
   git worktree add -q --detach "$pages" origin/gh-pages
