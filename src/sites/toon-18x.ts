@@ -11,30 +11,21 @@ import {
   type PageInput,
   type Tag,
 } from "hondana";
-import { get, strOf } from "../lib/json";
-import {
-  arrOf,
-  floatOf,
-  formatNumber,
-  intOf,
-  nonEmptyStr,
-  spaced,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { arrOf, get, intOf, nonEmptyStr, numOf, strOf } from "../lib/json";
+import { formatNumber, spaced, uniqueBy } from "../lib/text";
+import { urlEncode } from "../lib/url";
 
 /**
  * Toon18x: the site's own `/api/v1`; `is_premium` chapters are left out.
  *
- * The Rust source gave each chapter the id `generate_uid("toon18x-<id>")`. Scripts can't set ids
- * (the runtime hashes the chapter URL), so the chapter URL is `toon18x-<id>`: the same hash.
- * `getPages` accepts that and the bare `<id>` older saved chapters carry.
+ * A chapter's url is the site's plain id (what saved chapters carry); its record id is the hash of
+ * `toon18x-<id>`, as in the Rust source.
  */
 /** The API's `per_page` cap. */
 const PAGE_SIZE = 24;
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
-const CHAPTER_PREFIX = "toon18x-";
+const CHAPTER_ID_PREFIX = "toon18x-";
 
 function statusKey(state: MangaState): string | undefined {
   switch (state) {
@@ -91,7 +82,7 @@ export default defineSource((ctx) => {
       arrOf(row, "genres").flatMap((g) => tagOf(g) ?? []),
       (t) => t.id,
     );
-    const avg = floatOf(row, "rating_avg");
+    const avg = numOf(row, "rating_avg");
     const rating = avg !== undefined && avg > 0 ? Math.fround(avg / 5) : undefined;
     const people = [...names(get(row, "authors"), "name"), ...names(get(row, "artists"), "name")];
     const status = strOf(row, "status");
@@ -117,12 +108,13 @@ export default defineSource((ctx) => {
     for (const row of rows) {
       const id = intOf(row, "id");
       if (id === undefined) continue;
-      const number = Math.fround(floatOf(row, "chapter_number") ?? 0);
+      const number = Math.fround(numOf(row, "chapter_number") ?? 0);
       const title = spaced(strOf(row, "title"));
       const volume = intOf(row, "volume_number");
       const published = strOf(row, "published_at");
       out.push({
-        url: `${CHAPTER_PREFIX}${id}`,
+        id: `${CHAPTER_ID_PREFIX}${id}`,
+        url: String(id),
         name: `Chapter ${formatNumber(number)}` + (title === undefined ? "" : ` – ${title}`),
         number,
         volume: volume ?? 0,
@@ -176,8 +168,7 @@ export default defineSource((ctx) => {
     },
 
     async getPages(chapter) {
-      const id = chapter.url.startsWith(CHAPTER_PREFIX) ? chapter.url.slice(CHAPTER_PREFIX.length) : chapter.url;
-      const root = await json(`/chapters/${id}`);
+      const root = await json(`/chapters/${chapter.url}`);
       const rows = [...arrOf(get(root, "data"), "pages")].sort(
         (a, b) => (intOf(a, "page_number") ?? 0) - (intOf(b, "page_number") ?? 0),
       );

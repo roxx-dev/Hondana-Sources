@@ -11,18 +11,10 @@ import {
   type Tag,
 } from "hondana";
 import { get, strOf } from "../lib/json";
-import {
-  chaptersOldestFirst,
-  fetchDoc,
-  lastSegment,
-  parseInt64,
-  queryText,
-  uniqueBy,
-  urlEncode,
-  urlPath,
-  type ChapterRow,
-  toAbsoluteUrl,
-} from "../lib/sites5-util";
+import { type ChapterRow, chaptersOldestFirst } from "../lib/chapters";
+import { fetchDoc, textOpt } from "../lib/dom";
+import { parseInt64, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /**
  * genztoons.net (moved from genztoons.org and its Keyoapp theme, late 2026): a custom htmx site.
@@ -52,12 +44,7 @@ function typeParam(kind: ContentType): string | undefined {
 
 /** The series slug of a title URL: `/slug`, or the old site's `/series/slug/`. */
 function slugOf(url: string): string {
-  return lastSegment(urlPath(url) ?? url);
-}
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
+  return text.lastPathSegment(urlPath(url) ?? url);
 }
 
 export default defineSource((ctx) => {

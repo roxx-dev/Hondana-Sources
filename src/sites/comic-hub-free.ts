@@ -1,28 +1,21 @@
 import {
   dates,
   defineSource,
-  html,
-  http,
-  text,
   type Document,
   type Element,
+  errors,
+  html,
+  http,
   type ListFilter,
   type MangaInput,
   type Tag,
+  text,
 } from "hondana";
-import {
-  attrOpt,
-  chaptersOldestFirst,
-  cmpStr,
-  httpStatusOf,
-  joinAll,
-  noImages,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { joinAll } from "../lib/async";
+import { chaptersOldestFirst, noImages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { cmpStr, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * ComicHubFree: Western comics. Only the popular and newest lists have covers, so only those
@@ -51,9 +44,9 @@ function rowsOf(doc: Document): Row[] {
   for (const tr of doc.select("tbody#list tr")) {
     const a = tr.first("a");
     const href = attrOpt(a, "href");
-    if (!a || href === null) continue;
+    if (!a || href === undefined) continue;
     const date = textOpt(tr.last("td"));
-    out.push({ url: href, name: a.text(), date: date === null ? 0 : dates.parse(DATE_PATTERN, date) });
+    out.push({ url: href, name: a.text(), date: date === undefined ? 0 : dates.parse(DATE_PATTERN, date) });
   }
   return out;
 }
@@ -76,7 +69,7 @@ export default defineSource((ctx) => {
             try {
               source = await http.getText(url);
             } catch (e) {
-              if (httpStatusOf(e) === 404) return [];
+              if (errors.httpStatus(e) === 404) return [];
               throw e;
             }
             return rowsOf(html.parse(source, url));
@@ -114,7 +107,7 @@ export default defineSource((ctx) => {
       const domain = ctx.domain();
       let url = `https://${domain}`;
       const query = queryText(filter);
-      if (query !== null) {
+      if (query !== undefined) {
         url += `/search-comic?key=${urlEncode(query)}&page=${page}`;
       } else {
         let list: string;
@@ -135,7 +128,7 @@ export default defineSource((ctx) => {
         const a = bx.first("h3 a") ?? bx.first("h2 a");
         const href = attrOpt(a, "href");
         const title = textOpt(a);
-        if (href === null || title === null) continue;
+        if (href === undefined || title === undefined) continue;
         const statusText = bx
           .select("div.detail")
           .map((d) => d.text())
@@ -182,7 +175,7 @@ export default defineSource((ctx) => {
       const state = text.stateFromLabel(fieldText("status") ?? "");
       if (state !== null) out.state = state;
       const description = textOpt(doc.first("#film-content"));
-      if (description !== null) out.description = description;
+      if (description !== undefined) out.description = description;
 
       out.chapters = await loadIssues(url, firstRows);
       return out;

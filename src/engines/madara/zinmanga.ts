@@ -1,10 +1,11 @@
 /** ZinManga.net lists chapters from its own `/api/comics/<slug>/chapters` route, 100 a page. */
 import { dates, http, type ChapterInput, type MangaState, type SourceContext } from "hondana";
 import { get, numOf, strOf } from "../../lib/json";
-import { formatF32, pathOf } from "../../lib/madara-util";
+import { formatNumber } from "../../lib/text";
+import { pathOf } from "../../lib/url";
+import { PAGE_FETCH_LIMIT } from "../../lib/async";
 
 /** Pages fetched together (Rust `PAGE_FETCH_LIMIT`). */
-const PAGE_FETCH_LIMIT = 4;
 
 export async function loadChapters(ctx: SourceContext, mangaUrl: string): Promise<ChapterInput[]> {
   const domain = ctx.domain();
@@ -57,7 +58,7 @@ export async function loadChapters(ctx: SourceContext, mangaUrl: string): Promis
     const updated = strOf(row, "updated_at");
     out.push({
       url,
-      name: name ? name : `Chapter ${formatF32(number)}`,
+      name: name ? name : `Chapter ${formatNumber(number)}`,
       number,
       volume: 0,
       // Six fractional digits, in UTC.

@@ -11,18 +11,9 @@ import {
   type PageInput,
   type Tag,
 } from "hondana";
-import { get, isObject, strOf } from "../lib/json";
-import {
-  floatOf,
-  formatNumber,
-  nonEmptyStr,
-  objects,
-  queryText,
-  strings,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { get, isObject, nonEmptyStr, numOf, objects, strings, strOf } from "../lib/json";
+import { formatNumber, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** Asura Scans: the site's public JSON API (api.asurascans.com). */
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
@@ -61,7 +52,7 @@ export default defineSource((ctx) => {
     if (slug === undefined || title === undefined) return null;
     const domain = siteDomain();
     const publicUrl = strOf(json, "public_url");
-    const rating = floatOf(json, "rating");
+    const rating = numOf(json, "rating");
     const status = strOf(json, "status");
     const description = strOf(json, "description");
     const out: MangaInput = {
@@ -167,7 +158,7 @@ export default defineSource((ctx) => {
       [...list].reverse().forEach((jo, i) => {
         const chapterSlug = nonEmptyStr(jo, "slug");
         if (chapterSlug === undefined) return;
-        const number = Math.fround(floatOf(jo, "number") ?? i + 1);
+        const number = Math.fround(numOf(jo, "number") ?? i + 1);
         const title = strOf(jo, "title")?.trim();
         const published = strOf(jo, "published_at");
         chapters.push({

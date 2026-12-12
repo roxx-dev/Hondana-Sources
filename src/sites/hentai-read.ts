@@ -1,30 +1,21 @@
 import { defineSource, errors, text, type MangaInput, type SortOrder, type Tag } from "hondana";
-import {
-  fetchDoc,
-  httpStatusOf,
-  parseJsonBytes,
-  queryText,
-  strictBase64Decode,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
-import { get, isObject, strOf } from "../lib/json";
+import { strictBase64Decode } from "../lib/codec";
+import { fetchDoc } from "../lib/dom";
+import { get, isObject, parseJsonBytes, strOf } from "../lib/json";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * hentairead.com: a custom WordPress theme. Each gallery is one chapter; its reader carries the page
  * list as base64 JSON in `window.m<id>`, with paths relative to the image host in `chapterExtraData`.
  * Page images need the site as referer (403 otherwise); the reader sends it.
  *
- * The Rust source gave the chapter the gallery's own id. Scripts can't set ids (the runtime hashes the
- * chapter URL), so the chapter's URL is the gallery's URL: the same hash. `getPages` then finds the
- * reader link on the gallery page itself; a stored reader URL (".../p/1/") is read directly.
+ * The chapter's url is the reader's (".../p/1/") and its id is the gallery's own id, as in the Rust source.
  */
 const PAGE_SIZE = 30;
 
 const BASE_URL = /"baseUrl":"([^"]+)"/;
 const PAYLOAD = /window\.\w+\s*=\s*'([A-Za-z0-9+/=]+)'/;
-const READER_URL = /\/p\/\d+\/?(?:[?#].*)?$/;
 
 /** The site's own `sortby` values; its default listing is the latest uploads. */
 function sortSlug(order: SortOrder): string | undefined {
@@ -101,7 +92,7 @@ export default defineSource((ctx) => {
         doc = await fetchDoc(url);
       } catch (e) {
         // Past the last page.
-        if (httpStatusOf(e) === 404 && page > 1) return [];
+        if (errors.httpStatus(e) === 404 && page > 1) return [];
         throw e;
       }
       const out: MangaInput[] = [];
@@ -135,6 +126,8 @@ export default defineSource((ctx) => {
         tags.push({ id: key, title: text.titleCase(name) });
       }
       const author = doc.first("a[href*=/artist/]")?.first("span")?.text() || undefined;
+      const base = manga.url.endsWith("/") ? manga.url : `${manga.url}/`;
+      const readerUrl = doc.first("a[href*=/p/1/]")?.attr("href") || `${base}english/p/1/`;
 
       return {
         url: manga.url,
@@ -143,20 +136,14 @@ export default defineSource((ctx) => {
         coverUrl: doc.first("meta[property=og:image]")?.attr("content") || manga.coverUrl || null,
         tags: uniqueBy(tags, (t) => t.id),
         author: author ?? manga.author ?? null,
-        // One chapter per gallery, named after the title; see the note on the chapter URL above.
-        chapters: [{ url: manga.url, name: manga.title, number: 1 }],
+        // One chapter per gallery, named after the title, with the gallery's own id. The reader opens on
+        // page 1 of the gallery's language (".../english/p/1/").
+        chapters: [{ id: manga.url, url: readerUrl, name: manga.title, number: 1 }],
       };
     },
 
     async getPages(chapter) {
-      let url = toAbsoluteUrl(chapter.url, ctx.domain());
-      if (!READER_URL.test(url)) {
-        // The gallery page: the reader opens on page 1 of the gallery's language (".../english/p/1/").
-        const gallery = await fetchDoc(url);
-        const base = chapter.url.endsWith("/") ? chapter.url : `${chapter.url}/`;
-        const reader = gallery.first("a[href*=/p/1/]")?.attr("href") || `${base}english/p/1/`;
-        url = toAbsoluteUrl(reader, ctx.domain());
-      }
+      const url = toAbsoluteUrl(chapter.url, ctx.domain());
       const doc = await fetchDoc(url);
       const scripts = doc.select("script:not([src])").map((s) => s.data());
       const images = readerData(scripts);

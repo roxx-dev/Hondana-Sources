@@ -1,20 +1,22 @@
 import {
+  type ChapterInput,
   dates,
   defineSource,
-  html,
-  http,
-  text,
-  type ChapterInput,
   type Document,
   type Element,
+  errors,
   type FilterOptions,
+  html,
+  http,
   type ListFilter,
   type MangaInput,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
-import { parseF32 } from "../../lib/json";
-import { httpStatusOf, toAbsoluteUrl, uniqueBy, urlEncode } from "../../lib/sites1-util";
+import { parseF32, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
+import { textOpt } from "../../lib/dom";
 
 /**
  * Manga18Fx's custom (non-WordPress) theme, shared by MangaDass, MangaDNA, Manga18Fx and Manhwa18.cc.
@@ -43,10 +45,6 @@ const RAW_TAG_TITLE = "Raw";
 /** Every search adds a listing: the map starts over past this many, rather than growing for good. */
 const MAX_PAGERS = 256;
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
 
 function orderKey(order: SortOrder): string {
   switch (order) {
@@ -184,7 +182,7 @@ export default defineSource((ctx) => {
     try {
       body = await http.getText(url);
     } catch (e) {
-      if (httpStatusOf(e) === 404) return [[], null];
+      if (errors.httpStatus(e) === 404) return [[], null];
       throw e;
     }
     const doc = html.parse(body, url);

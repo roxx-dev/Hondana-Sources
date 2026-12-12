@@ -14,18 +14,9 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  attrOpt,
-  capitalizeFirst,
-  ownTextOpt,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites3-util";
+import { attrOpt, ownTextOpt, textOpt } from "../lib/dom";
+import { capitalizeFirst, parseF32, queryText, trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 const PAGE_SIZE = 30;
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
@@ -69,7 +60,7 @@ export default defineSource((ctx) => {
     const q = queryText(filter);
     // The directory sorts and takes a genre, status and type; the advanced search takes the
     // rest but has no sort and ignores its type field.
-    if (q !== null || filter.tagsExclude.length > 0 || year !== null || author !== null) {
+    if (q !== undefined || filter.tagsExclude.length > 0 || year !== null || author !== null) {
       let url = `https://${domain}/search?page=${page}&advopts=1&name_method=cw&name=`;
       url += urlEncode(q ?? "");
       // Each genre is `genres[<Name>]` = 1 (include) or 2 (exclude); two includes match everything.
@@ -114,7 +105,7 @@ export default defineSource((ctx) => {
       const a = li.first("a.manga_cover");
       if (!a) continue;
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       const views = li.select("p.view");
       const field = (label: string, textOf: (e: Element) => string): string | null => {
         const line = views.map(textOf).find((t) => t.startsWith(label));
@@ -123,7 +114,7 @@ export default defineSource((ctx) => {
         return value === "" ? null : value;
       };
       const scoreText = ownTextOpt(li.first("p.score b"));
-      const score = scoreText === null ? undefined : parseF32(scoreText);
+      const score = scoreText === undefined ? undefined : parseF32(scoreText);
       const statusText = field("Status:", (e) => e.ownText());
       const m: MangaInput = {
         url: href,
@@ -180,7 +171,7 @@ export default defineSource((ctx) => {
       const chapters: ChapterInput[] = [];
       rows.forEach((li, i) => {
         const href = attrOpt(li.first("a") ?? li, "href");
-        if (li.first("a") === null || href === null) return;
+        if (li.first("a") === null || href === undefined) return;
         const name = trimSpaces(
           li
             .select("span")
@@ -213,7 +204,7 @@ export default defineSource((ctx) => {
       if (select) {
         for (const o of select.select("option")) {
           const v = attrOpt(o, "value");
-          if (v === null || v.endsWith("featured.html")) continue;
+          if (v === undefined || v.endsWith("featured.html")) continue;
           pages.push({ url: v });
         }
       } else {

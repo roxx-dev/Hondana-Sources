@@ -17,24 +17,17 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
-import {
-  balancedSlice,
-  errorKind,
-  formatNumber,
-  nonEmpty,
-  seriesChapterSlugs,
-  seriesSlugIn,
-  uniqueBy,
-  urlEncode,
-} from "../../lib/engines-a-util";
+import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
+import { errorKind } from "../../lib/errors";
+import { balancedSlice, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { seriesChapterSlugs, seriesSlugIn, urlEncode } from "../../lib/url";
 
 /**
  * Iken (Next.js reader): a JSON API for lists and chapters; pages from the API or the Next.js payload.
  * The API lives on `api.<domain>`. No per-site settings.
  *
- * The Rust source keyed titles and chapters by the API's numeric ids; scripts can't set ids, so these
- * are derived from the urls. `getDetails` looks the post id up from the slug (`/api/post?postSlug=`).
+ * Titles and chapters keep the API's numeric ids as their record ids (the url hash without one), as in the
+ * Rust source. `getDetails` looks the post id up from the slug (`/api/post?postSlug=`).
  */
 
 const PAGE_SIZE = 18;
@@ -90,17 +83,6 @@ function orderParams(order: SortOrder): [string, string] {
     default:
       return ["lastChapterAddedAt", "desc"];
   }
-}
-
-/** An integer, or a float with no fractional part (as the Rust JSON helpers read ids). */
-function intOf(v: unknown, key: string): number | undefined {
-  const n = numOf(v, key);
-  return n !== undefined && Number.isInteger(n) && Math.abs(n) < 9.0e15 ? n : undefined;
-}
-
-/** The array's objects, empty unless every element is one. */
-function objects(v: unknown): Record<string, unknown>[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as Record<string, unknown>[]) : [];
 }
 
 function isLockedForUs(v: unknown): boolean {
@@ -162,6 +144,7 @@ export default defineSource((ctx) => {
     const status = strOf(json, "seriesStatus");
     const description = strOf(json, "postContent");
     return {
+      id: idKey(intOf(json, "id")),
       url: `/series/${slug}`,
       title,
       altTitle: strOf(json, "alternativeTitles") ?? null,
@@ -189,6 +172,7 @@ export default defineSource((ctx) => {
       const created = strOf(entry, "createdAt")?.split("T")[0];
       const title = nonEmpty(strOf(entry, "title")?.trim());
       out.push({
+        id: idKey(intOf(entry, "id")),
         url: `/series/${slug}/${chapterSlug}`,
         name: `Chapter ${formatNumber(number)}` + (title === undefined ? "" : ` – ${title}`),
         number,

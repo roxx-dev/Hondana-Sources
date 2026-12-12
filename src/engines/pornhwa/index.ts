@@ -1,19 +1,20 @@
 import {
-  defineSource,
-  errors,
-  html,
-  http,
-  text,
   type ChapterInput,
   type ContentType,
+  dates,
+  defineSource,
   type Element,
+  errors,
   type FilterOptions,
+  html,
+  http,
   type MangaInput,
   type PageInput,
   type Tag,
+  text,
 } from "hondana";
-import { charCount, formatNumber, nonEmpty, slugAfter, uniqueBy, urlEncode } from "../../lib/engines-a-util";
-import { parseRelativeEnglish } from "../../lib/engines-a-dates";
+import { charCount, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { slugAfter, urlEncode } from "../../lib/url";
 
 /**
  * pornhwa.me and pornhwa.pro: the same static site, differing in their series path and paging.
@@ -34,7 +35,7 @@ function cleanTitle(raw: string): string {
 }
 
 /** Each word's first letter upper-cased, the rest lower-cased (letters and digits form words). */
-function capitalized(s: string): string {
+function capitalizeWords(s: string): string {
   let out = "";
   let wordStart = true;
   for (const c of s) {
@@ -205,14 +206,14 @@ export default defineSource((ctx) => {
         url: row.url,
         name: row.name ?? `Chapter ${formatNumber(row.number)}`,
         number: row.number > 0 ? row.number : i + 1,
-        uploadDate: parseRelativeEnglish(row.date),
+        uploadDate: dates.parseRelativeEnglish(row.date),
       }));
 
       const found: Tag[] = [];
       for (const a of doc.select("a[href*='/genre/']")) {
         const key = slugAfter(a.attr("href"), "/genre/");
         if (key === undefined || key === "") continue;
-        found.push({ id: key, title: nonEmpty(a.text()) ?? capitalized(key) });
+        found.push({ id: key, title: nonEmpty(a.text()) ?? capitalizeWords(key) });
       }
 
       const seriesStr = (key: string): string | undefined => {

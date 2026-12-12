@@ -18,8 +18,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf } from "../../lib/json";
-import { afterLast, nonEmpty, removeOrdinalSuffixes, replaceAll, uniqueBy, urlEncode } from "../../lib/engines-a-util";
-import { parseRelativeWith, startOfToday, type RelativeStyle } from "../../lib/engines-a-dates";
+import { type RelativeStyle, parseRelativeWith, startOfToday } from "../../lib/dates";
+import { afterLast, nonEmpty, removeOrdinalSuffixes, replaceAll, uniqueBy } from "../../lib/text";
+import { urlEncode } from "../../lib/url";
 
 /** The redesigned Mangakakalot/Natomanga engine: /genre/ listings plus a JSON chapter API. No per-site settings. */
 

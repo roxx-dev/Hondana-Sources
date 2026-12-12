@@ -9,7 +9,9 @@ import {
   type MangaState,
   type Tag,
 } from "hondana";
-import { arrOf, at, intOf, noImages, objects, prop, sortedJson, trimSpaces, uniqueBy } from "../lib/sites-4-util";
+import { noImages } from "../lib/chapters";
+import { arrOf, at, get, intOf, objects, sortedJson } from "../lib/json";
+import { trimSpaces, uniqueBy } from "../lib/text";
 
 /**
  * Voyce.me's public Hasura API. Coin-locked chapters (`locks`) are left out: the image list still
@@ -34,11 +36,8 @@ const STATIC_URL = "https://dlkfxmdtxtzpb.cloudfront.net/";
 /** Published comics and webtoons (types 2 and 4; the rest are prose). */
 const SERIES_FILTER = "publish: { _eq: 1 }, type: { id: { _in: [2, 4] } }";
 
-/**
- * A chapter's id is the hash of `voyce-<id>` (stored ids depend on it), so the chapter's url carries
- * that prefix: the host derives the id from the url. Plain ids from older saves are accepted too.
- */
-const CHAPTER_PREFIX = "voyce-";
+/** A chapter's url is the site's plain id; its record id is the hash of `voyce-<id>` (stored ids depend on it). */
+const CHAPTER_ID_PREFIX = "voyce-";
 
 export default defineSource((ctx) => {
   async function query(queryText: string, variables: Record<string, unknown>): Promise<unknown> {
@@ -51,17 +50,17 @@ export default defineSource((ctx) => {
     });
     const root = response.json();
     const first = arrOf(root, "errors")[0];
-    const message = prop(first, "message");
+    const message = get(first, "message");
     if (first !== null && typeof first === "object" && typeof message === "string") {
       throw errors.parse(`Voyce.me: ${message}`);
     }
-    const data = prop(root, "data");
+    const data = get(root, "data");
     return typeof data === "object" && data !== null && !Array.isArray(data) ? data : {};
   }
 
   function mangaFrom(row: unknown, base: { cover?: string | null; tags?: Tag[]; state?: MangaState | null; author?: string | null; description?: string | null } | null, domain: string): MangaInput | null {
-    const slug = prop(row, "slug");
-    const title = prop(row, "title");
+    const slug = get(row, "slug");
+    const title = get(row, "title");
     if (typeof slug !== "string" || slug === "" || typeof title !== "string" || title === "") return null;
     const url = `/series/${slug}`;
     const tags: Tag[] = [];
@@ -70,10 +69,10 @@ export default defineSource((ctx) => {
       if (typeof name === "string") tags.push({ id: name.toLowerCase(), title: name });
     }
     const unique = uniqueBy(tags, (t) => t.id);
-    const thumbnail = prop(row, "thumbnail");
-    const status = prop(row, "status");
+    const thumbnail = get(row, "thumbnail");
+    const status = get(row, "status");
     const author = at(row, ["author", "username"]);
-    const description = prop(row, "description");
+    const description = get(row, "description");
     const described = typeof description === "string" ? text.stripHtml(text.decodeHtmlEntities(description)) : "";
     return {
       url,
@@ -92,21 +91,22 @@ export default defineSource((ctx) => {
     const out: ChapterInput[] = [];
     arrOf(series, "chapters")
       .filter((r) => {
-        const locks = prop(r, "locks");
+        const locks = get(r, "locks");
         return !Array.isArray(locks) || locks.length === 0;
       })
       .forEach((row, index) => {
         const id = intOf(row, "id");
         if (id === undefined) return;
-        const titleRaw = prop(row, "title");
+        const titleRaw = get(row, "title");
         const trimmed = typeof titleRaw === "string" ? trimSpaces(titleRaw) : "";
         const name = trimmed !== "" ? trimmed : `Chapter ${index + 1}`;
         // The site repeats some chapters under the same name.
         if (seenNames.has(name)) return;
         seenNames.add(name);
-        const created = prop(row, "created_at");
+        const created = get(row, "created_at");
         out.push({
-          url: `${CHAPTER_PREFIX}${id}`,
+          id: `${CHAPTER_ID_PREFIX}${id}`,
+          url: String(id),
           name,
           number: text.keyedChapterNumber(name) ?? index + 1,
           uploadDate: typeof created === "string" ? dates.parse("yyyy-MM-dd", Array.from(created).slice(0, 10).join("")) : 0,
@@ -188,7 +188,7 @@ export default defineSource((ctx) => {
       const data = await query("query {\n  voyce_genres(order_by: { title: asc }) { title }\n}", {});
       const tags: Tag[] = [];
       for (const g of arrOf(data, "voyce_genres")) {
-        const title = prop(g, "title");
+        const title = get(g, "title");
         if (typeof title === "string" && title !== "") tags.push({ id: title.toLowerCase(), title });
       }
       return { availableTags: tags, availableStates: STATES };
@@ -215,7 +215,7 @@ export default defineSource((ctx) => {
     },
 
     async getPages(chapter) {
-      const raw = chapter.url.startsWith(CHAPTER_PREFIX) ? chapter.url.slice(CHAPTER_PREFIX.length) : chapter.url;
+      const raw = chapter.url;
       const id = /^[+-]?\d+$/.test(raw) ? Number(raw) : undefined;
       if (id === undefined) throw noImages(raw, ctx.domain());
       const data = await query(
@@ -223,7 +223,7 @@ export default defineSource((ctx) => {
         { chapterId: id },
       );
       const pages = arrOf(data, "voyce_chapter_images")
-        .map((r) => prop(r, "image"))
+        .map((r) => get(r, "image"))
         .filter((i): i is string => typeof i === "string" && i !== "")
         .map((i) => ({ url: `${STATIC_URL}${i}` }));
       if (pages.length === 0) throw noImages(raw, ctx.domain());

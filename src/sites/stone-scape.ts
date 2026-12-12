@@ -10,23 +10,11 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  cmpStr,
-  formatNumber,
-  intOf,
-  noImages,
-  nonEmptyStr,
-  objects,
-  prop,
-  queryText,
-  settleAll,
-  settleChunked,
-  strings,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { PAGE_FETCH_LIMIT, settleAll, settleChunked } from "../lib/async";
+import { noImages } from "../lib/chapters";
+import { get, intOf, nonEmptyStr, objects, strings } from "../lib/json";
+import { cmpStr, formatNumber, parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** StoneScape: the site's JSON API (`/api/series`); novels are filtered out. */
 
@@ -35,7 +23,6 @@ const PAGE_SIZE = 24;
 const CATALOGUE_PAGE = 50;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
 /** How many pages of a paged list to request at once. */
-const PAGE_FETCH_LIMIT = 4;
 
 /** `/api/series?…`; `contentType` skips the novels. */
 function listPath(offset: number, order: SortOrder, filter: ListFilter): string {
@@ -47,7 +34,7 @@ function listPath(offset: number, order: SortOrder, filter: ListFilter): string 
     default: break; // latest
   }
   const query = queryText(filter);
-  if (query !== null) url += `&search=${urlEncode(query)}`;
+  if (query !== undefined) url += `&search=${urlEncode(query)}`;
   if (filter.tags.length > 0) {
     const ids = filter.tags.map((t) => t.id).sort(cmpStr);
     url += `&genres=${ids.join(",")}`;
@@ -73,19 +60,19 @@ export default defineSource((ctx) => {
     const title = nonEmptyStr(json, "title");
     if (slug === undefined || title === undefined) return null;
     const url = `/series/${slug}`;
-    const tags: Tag[] = (strings(prop(json, "genres")) ?? []).map((g) => ({
+    const tags: Tag[] = (strings(get(json, "genres")) ?? []).map((g) => ({
       id: g,
       title: text.titleCase(g.replace(/-/g, " ")),
     }));
-    const people = [prop(json, "author"), prop(json, "artist")]
+    const people = [get(json, "author"), get(json, "artist")]
       .filter((p): p is string => typeof p === "string")
       .map((p) => p.trim())
       .filter((p) => p !== "");
     const author = uniqueBy(people, (p) => p).join(", ");
-    const rating = prop(json, "averageRating");
+    const rating = get(json, "averageRating");
     const cover = nonEmptyStr(json, "coverUrl");
-    const description = typeof prop(json, "description") === "string" ? text.stripHtml(prop(json, "description") as string) : "";
-    const status = prop(json, "publicationStatus");
+    const description = typeof get(json, "description") === "string" ? text.stripHtml(get(json, "description") as string) : "";
+    const status = get(json, "publicationStatus");
     return {
       url,
       title,
@@ -113,7 +100,7 @@ export default defineSource((ctx) => {
     async getList(offset, order, filter) {
       const root = await http.getJson(`${base()}${listPath(offset, order, filter)}`);
       const domain = ctx.domain();
-      return objects(prop(root, "data"))
+      return objects(get(root, "data"))
         .map((m) => mangaFrom(m, domain))
         .filter((m): m is MangaInput => m !== null);
     },
@@ -134,20 +121,20 @@ export default defineSource((ctx) => {
           ? mangaFrom(info!.value, ctx.domain())
           : null;
 
-      const entries = objects(prop(chaptersJson, "chapters")).filter((e) => prop(e, "locked") !== true);
+      const entries = objects(get(chaptersJson, "chapters")).filter((e) => get(e, "locked") !== true);
       const chapters: ChapterInput[] = [];
       entries.forEach((entry, index) => {
         const id = nonEmptyStr(entry, "chapterId");
         if (id === undefined) return;
-        const rawNumber = prop(entry, "chapterNumber");
+        const rawNumber = get(entry, "chapterNumber");
         const number =
           (typeof rawNumber === "string" ? parseF32(rawNumber) : undefined) ??
           (typeof rawNumber === "number" ? Math.fround(rawNumber) : undefined) ??
           index + 1;
-        const titleRaw = prop(entry, "title");
+        const titleRaw = get(entry, "title");
         const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
         // `publishedAt`, else `createdAt` only when the key is absent.
-        const when = prop(entry, "publishedAt") !== undefined ? prop(entry, "publishedAt") : prop(entry, "createdAt");
+        const when = get(entry, "publishedAt") !== undefined ? get(entry, "publishedAt") : get(entry, "createdAt");
         chapters.push({
           url: `/chapters/${id}`,
           name: `Chapter ${formatNumber(number)}` + (title !== "" ? ` – ${title}` : ""),
@@ -171,7 +158,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const root = await http.getJson(`${base()}/api${chapter.url}/pages`);
-      const rows = objects(prop(root, "pages"));
+      const rows = objects(get(root, "pages"));
       // Stable, like `sort_by_key`.
       const sorted = rows
         .map((row, i) => ({ row, i, n: intOf(row, "pageNumber") ?? 0 }))
@@ -179,7 +166,7 @@ export default defineSource((ctx) => {
         .map((x) => x.row);
       const pages = sorted
         // Non-"public" pages need a signed-in session.
-        .filter((p) => (typeof prop(p, "delivery") === "string" ? prop(p, "delivery") : "public") === "public")
+        .filter((p) => (typeof get(p, "delivery") === "string" ? get(p, "delivery") : "public") === "public")
         .map((p) => nonEmptyStr(p, "url"))
         .filter((u): u is string => u !== undefined)
         .map((u) => ({ url: toAbsoluteUrl(u, domain) }));
@@ -196,11 +183,11 @@ export default defineSource((ctx) => {
       if (!genres!.ok) throw genres!.error;
       const used = new Set<string>();
       const addUsed = (series: unknown) => {
-        for (const m of objects(prop(series, "data"))) for (const g of strings(prop(m, "genres")) ?? []) used.add(g);
+        for (const m of objects(get(series, "data"))) for (const g of strings(get(m, "genres")) ?? []) used.add(g);
       };
       if (first!.ok) {
         addUsed(first!.value);
-        const pages = Math.min(intOf(prop(first!.value, "pagination"), "totalPages") ?? 0, 10);
+        const pages = Math.min(intOf(get(first!.value, "pagination"), "totalPages") ?? 0, 10);
         const tasks: (() => Promise<unknown>)[] = [];
         for (let p = 2; p <= pages; p++) tasks.push(() => http.getJson(pageUrl(p)));
         for (const series of await settleChunked(tasks, PAGE_FETCH_LIMIT)) {
@@ -209,9 +196,9 @@ export default defineSource((ctx) => {
         }
       }
       const tags: Tag[] = [];
-      for (const g of objects(prop(genres!.value, "genres"))) {
-        const slug = prop(g, "slug");
-        const label = prop(g, "label");
+      for (const g of objects(get(genres!.value, "genres"))) {
+        const slug = get(g, "slug");
+        const label = get(g, "label");
         if (typeof slug !== "string" || typeof label !== "string") continue;
         if (used.size === 0 || used.has(slug)) tags.push({ id: slug, title: label });
       }

@@ -1,31 +1,23 @@
 import {
+  type ChapterInput,
+  type ContentType,
+  dates,
   defineSource,
   errors,
   html,
   http,
-  text,
-  type ChapterInput,
-  type ContentType,
   type ListFilter,
   type MangaInput,
   type MangaState,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
-import { get, strOf } from "../lib/json";
-import {
-  attrOpt,
-  formatNumber,
-  intOf,
-  iso8601,
-  lastPathSegment,
-  requirePages,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-2-util";
+import { get, intOf, strOf } from "../lib/json";
+import { requirePages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { formatNumber, trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * WebtoonClub. Chapters come from `/api/comics/<id>/chapters` (the page shows only 40) and pages
@@ -125,7 +117,7 @@ export default defineSource((ctx) => {
   function genreTags(doc: ReturnType<typeof html.parse>): Tag[] {
     const tags: Tag[] = [];
     for (const a of doc.select("a[href^=/genre/]")) {
-      const key = lastPathSegment(a.attr("href"));
+      const key = text.lastPathSegment(a.attr("href"));
       // Index entries hold the name, a count and a blurb.
       const name = textOpt(a.first("span > span")) ?? textOpt(a);
       if (name === undefined || key === "") continue;
@@ -154,10 +146,11 @@ export default defineSource((ctx) => {
       const title = rawTitle === undefined ? "" : trimSpaces(rawTitle);
       const date = strOf(row, "date");
       out.push({
+        id: `webtoonclub-${id}`,
         url: `${mangaUrl}/${slug}`,
         name: `Chapter ${formatNumber(number)}` + (title !== "" ? ` – ${title}` : ""),
         number,
-        uploadDate: date === undefined ? 0 : iso8601(date, true),
+        uploadDate: date === undefined ? 0 : dates.parseIsoStrict(date, true),
       });
     }
     out.sort((a, b) => ((a.number ?? 0) < (b.number ?? 0) ? -1 : (a.number ?? 0) > (b.number ?? 0) ? 1 : 0));

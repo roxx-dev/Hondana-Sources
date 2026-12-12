@@ -13,18 +13,10 @@ import {
   type Tag,
 } from "hondana";
 import { strOf } from "../lib/json";
-import {
-  attrOpt,
-  lastPathSegment,
-  ownTextOpt,
-  requirePages,
-  textOpt,
-  toAbsoluteUrl,
-  toTitleCase,
-  trimNonEmpty,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-2-util";
+import { requirePages } from "../lib/chapters";
+import { attrOpt, ownTextOpt, textOpt } from "../lib/dom";
+import { toTitleCase, trimNonEmpty, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * projectsuki.com. The reader page carries only the first image; the rest come from the site's
@@ -130,7 +122,7 @@ export default defineSource((ctx) => {
     };
     const tags: Tag[] = [];
     for (const a of row("Genre")?.select("a[href^=/genre/]") ?? []) {
-      const key = lastPathSegment(a.attr("href"));
+      const key = text.lastPathSegment(a.attr("href"));
       const title = textOpt(a);
       if (key === "" || title === undefined) continue;
       tags.push({ id: key, title });

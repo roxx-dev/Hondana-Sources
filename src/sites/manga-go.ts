@@ -11,7 +11,10 @@ import {
   type MangaState,
   type Tag,
 } from "hondana";
-import { attrOpt, noImages, queryText, textOpt, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites-4-util";
+import { noImages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** Mangago (mangago.me). */
 
@@ -62,11 +65,11 @@ export default defineSource((ctx) => {
     const out: MangaInput[] = [];
     for (const a of doc.select("a.thm-effect")) {
       const href = attrOpt(a, "href");
-      if (href === null || !href.includes("/read-manga/") || seen.has(href)) continue;
+      if (href === undefined || !href.includes("/read-manga/") || seen.has(href)) continue;
       seen.add(href);
       const img = a.first("img");
       const raw = attrOpt(a, "title") ?? attrOpt(img, "alt");
-      if (raw === null) continue;
+      if (raw === undefined) continue;
       const cover = img?.imageSrc();
       out.push({
         url: href,
@@ -100,7 +103,7 @@ export default defineSource((ctx) => {
       const page = Math.floor(offset / PAGE_SIZE) + 1;
       const domain = ctx.domain();
       const query = queryText(filter);
-      if (query !== null) {
+      if (query !== undefined) {
         const url = `https://${domain}/r/l_search/?name=${urlEncode(query)}&page=${page}`;
         return parseList(html.parse(await fetch(url), url), true);
       }
@@ -132,7 +135,7 @@ export default defineSource((ctx) => {
       const chapters = rows.flatMap((row, i) => {
         const a = row.first("a.chico");
         const href = attrOpt(a, "href");
-        if (!a || href === null || seen.has(href)) return [];
+        if (!a || href === undefined || seen.has(href)) return [];
         seen.add(href);
         const cells = row.select("td.no");
         const last = cells[cells.length - 1];
@@ -165,7 +168,7 @@ export default defineSource((ctx) => {
       const cover = doc.meta("og:image");
       if (cover) out.coverUrl = cover;
       const author = textOpt(doc.first(".manga_right a[href*='/author/']"));
-      if (author !== null) out.author = author;
+      if (author !== undefined) out.author = author;
       return out;
     },
 

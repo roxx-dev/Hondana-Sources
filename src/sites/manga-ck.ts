@@ -1,31 +1,22 @@
 import {
-  defineSource,
-  html,
-  http,
-  text,
   type ChapterInput,
   type ContentType,
+  dates,
+  defineSource,
+  errors,
+  html,
+  http,
   type ListFilter,
   type MangaInput,
   type MangaState,
   type Tag,
+  text,
 } from "hondana";
-import { get, isObject, strOf, type JsonObject } from "../lib/json";
-import {
-  attrOpt,
-  capitalized,
-  httpStatusOf,
-  intOf,
-  nonEmpty,
-  parseRelativeEnglish,
-  requirePages,
-  textOpt,
-  toAbsoluteUrl,
-  trimNonEmpty,
-  uniqueBy,
-  urlEncode,
-  urlPath,
-} from "../lib/sites-2-util";
+import { get, intOf, isObject, type JsonObject, strOf } from "../lib/json";
+import { requirePages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { capitalized, nonEmpty, trimNonEmpty, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /** mangack.com: titles from the WordPress REST API, chapters and pages from the HTML. */
 
@@ -162,7 +153,7 @@ export default defineSource((ctx) => {
         json = await http.getJson(url);
       } catch (e) {
         // WordPress answers a page past the end with 400.
-        if (httpStatusOf(e) === 400 && page > 1) return [];
+        if (errors.httpStatus(e) === 400 && page > 1) return [];
         throw e;
       }
       const rows: unknown[] = Array.isArray(json) ? json : [];
@@ -218,7 +209,7 @@ export default defineSource((ctx) => {
         const a = li.first("a");
         const href = attrOpt(a, "href");
         if (a === null || href === undefined) continue;
-        rows.push({ href, name: a.ownText(), date: parseRelativeEnglish(textOpt(li.first(".entry-date"))) });
+        rows.push({ href, name: a.ownText(), date: dates.parseRelativeEnglish(textOpt(li.first(".entry-date"))) });
       }
       const chapters: ChapterInput[] = uniqueBy([...rows].reverse(), (r) => r.href).map((r, index) => {
         const number = text.chapterNumberInUrl(r.href);

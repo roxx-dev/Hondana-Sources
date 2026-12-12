@@ -10,18 +10,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
-import {
-  attrOpt,
-  capitalizeFirst,
-  lastPathSegment,
-  objects,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../../lib/sites3-util";
+import { get, isObject, numOf, objects, strOf } from "../../lib/json";
+import { attrOpt, textOpt } from "../../lib/dom";
+import { capitalizeFirst, trimSpaces, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 24;
 
@@ -62,11 +54,11 @@ export default defineSource((ctx) => {
     const cards: MangaInput[] = [];
     for (const a of doc.select("h3 > a[href^=/manga/]")) {
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       // /manga/<slug> only.
       if (href.split("/").filter((s) => s !== "").length !== 2) continue;
       const title = attrOpt(a, "title") ?? textOpt(a);
-      if (title === null) continue;
+      if (title === undefined) continue;
       // The card is the h3's parent: its first child holds the cover.
       const card = a.parent()?.parent();
       const cover = card?.first("img")?.imageSrc();
@@ -143,15 +135,15 @@ export default defineSource((ctx) => {
       // Genre chips under the summary; the menu's genre links use other classes.
       const tags: Tag[] = [];
       for (const a of doc.select("a.max-w-full.rounded[href^=/genre/]")) {
-        const key = lastPathSegment(a.attr("href"));
+        const key = text.lastPathSegment(a.attr("href"));
         const title = textOpt(a);
-        if (key === "" || title === null || key === "all") continue;
+        if (key === "" || title === undefined || key === "all") continue;
         tags.push({ id: key, title });
       }
       const h1 = textOpt(doc.first("h1"));
       const cover = doc.first("img[src*=/thumb/]")?.imageSrc();
       const statusText = detail("Status");
-      const state = statusText === null ? null : text.stateFromLabel(statusText);
+      const state = statusText === undefined ? null : text.stateFromLabel(statusText);
       const author = detail("Authors");
       const description = textOpt(doc.first("div.prose-summary"));
 
@@ -160,14 +152,14 @@ export default defineSource((ctx) => {
       // Fields left out keep the list values.
       const result: MangaInput = {
         url: manga.url,
-        title: h1 === null ? manga.title : text.decodeHtmlEntities(h1),
+        title: h1 === undefined ? manga.title : text.decodeHtmlEntities(h1),
         chapters,
       };
       if (cover) result.coverUrl = cover;
       if (uniqueTags.length > 0) result.tags = uniqueTags;
       if (state !== null) result.state = state;
-      if (author !== null) result.author = author;
-      if (description !== null) result.description = description;
+      if (author !== undefined) result.author = author;
+      if (description !== undefined) result.description = description;
       return result;
     },
 
@@ -192,7 +184,7 @@ export default defineSource((ctx) => {
       for (const a of doc.select("a[href^=/genre/]")) {
         const href = a.attr("href");
         if (href.includes("?")) continue;
-        const key = lastPathSegment(href);
+        const key = text.lastPathSegment(href);
         if (key === "" || key === "all" || seen.has(key)) continue;
         seen.add(key);
         const name = textOpt(a)?.split("_").join(" ");

@@ -13,18 +13,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, parseF32, parseInt32, strOf, type JsonObject } from "../lib/json";
-import {
-  PAGE_FETCH_LIMIT,
-  formatNumber,
-  httpStatusOf,
-  iso8601Strict,
-  joinChunked,
-  settleAll,
-  uniqueBy,
-  unwrap,
-  urlEncode,
-} from "../lib/sites1-util";
+import { get, isObject, type JsonObject, numOf, objects, strOf } from "../lib/json";
+import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
+import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
+import { urlEncode } from "../lib/url";
 
 /**
  * NamiComi: an official platform with a MangaDex-shaped API; paid chapters (`/gating/check`)
@@ -71,10 +63,6 @@ function typeKey(t: ContentType): string | undefined {
     default:
       return undefined;
   }
-}
-
-function objects(v: unknown): JsonObject[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as JsonObject[]) : [];
 }
 
 /** A `{lang: text}` map (English, else any value, trimmed and non-empty) or a plain string. */
@@ -227,7 +215,7 @@ export default defineSource((ctx) => {
       });
     }
     // A failed batch just leaves its chapters unchecked.
-    const results = await joinChunked(tasks, PAGE_FETCH_LIMIT);
+    const results = await settleChunked(tasks, PAGE_FETCH_LIMIT);
     const map = new Map<string, boolean>();
     for (const r of results) {
       if (!r.ok || r.value === undefined) continue;
@@ -289,7 +277,7 @@ export default defineSource((ctx) => {
       if (step > 0 && step < total) {
         const urls: string[] = [];
         for (let k = 1; k < 100 && k * step < total; k++) urls.push(pageUrl(k * step));
-        const results = await joinChunked(
+        const results = await settleChunked(
           urls.map((u) => () => getJson(u)),
           PAGE_FETCH_LIMIT,
         );
@@ -313,7 +301,7 @@ export default defineSource((ctx) => {
         const dateValue = Object.prototype.hasOwnProperty.call(attributes, "publishAt")
           ? attributes["publishAt"]
           : attributes["createdAt"];
-        const date = typeof dateValue === "string" ? iso8601Strict(dateValue, dates.parseIso, false) : 0;
+        const date = typeof dateValue === "string" ? dates.parseIsoStrict(dateValue, false) : 0;
         chapters.push({
           url: id,
           name: `Chapter ${formatNumber(number)}` + (name ? ` – ${name}` : ""),
@@ -342,7 +330,7 @@ export default defineSource((ctx) => {
       try {
         root = await getJson(`${API}/images/chapter/${chapter.url}?newQualities=true`);
       } catch (e) {
-        const code = httpStatusOf(e);
+        const code = errors.httpStatus(e);
         if (code === 402 || code === 403) throw errors.unsupported("This chapter needs a NamiComi subscription.");
         throw e;
       }

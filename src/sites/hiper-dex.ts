@@ -9,20 +9,9 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import {
-  asInt,
-  formatNumber,
-  httpStatusOf,
-  lastPathSegment,
-  objects,
-  prop,
-  queryText,
-  sortedJson,
-  strings,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { get, intOf, objects, sortedJson, strings } from "../lib/json";
+import { formatNumber, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * hiperdex.com: a JS app on a tRPC API. Catalogue, details and chapter lists come from its open
@@ -55,7 +44,7 @@ function sortValue(order: SortOrder): string {
 function alternativeTitles(value: unknown): string[] {
   if (value === undefined) return [];
   const list = strings(value);
-  if (list !== null) return list;
+  if (list !== undefined) return list;
   if (typeof value === "string") {
     try {
       return strings(JSON.parse(value)) ?? [];
@@ -73,7 +62,7 @@ function names(value: unknown): string[] {
   for (const v of value) {
     if (typeof v === "string") out.push(v);
     else {
-      const n = prop(v, "name");
+      const n = get(v, "name");
       if (typeof n === "string") out.push(n);
     }
   }
@@ -82,25 +71,25 @@ function names(value: unknown): string[] {
 
 /** Titles mix languages (e.g. English and Brazilian Portuguese): English when there is any. */
 function chaptersOf(rows: Record<string, unknown>[], slug: string): ChapterInput[] {
-  const live = rows.filter((r) => prop(r, "isDeleted") !== true && (typeof prop(r, "status") === "string" ? prop(r, "status") : "published") === "published");
+  const live = rows.filter((r) => get(r, "isDeleted") !== true && (typeof get(r, "status") === "string" ? get(r, "status") : "published") === "published");
   const english = live.filter((r) => {
-    const l = prop(r, "language");
+    const l = get(r, "language");
     return typeof l === "string" && l.toLowerCase().startsWith("en");
   });
   const chosen = english.length === 0 ? live : english;
   const chapters: ChapterInput[] = [];
   for (const row of chosen) {
-    const id = asInt(prop(row, "id"));
-    const rawNumber = prop(row, "number");
+    const id = intOf(get(row, "id"));
+    const rawNumber = get(row, "number");
     if (id === undefined || typeof rawNumber !== "number") continue;
     const number = Math.fround(rawNumber);
     const shown = formatNumber(number);
-    const titleRaw = prop(row, "title");
+    const titleRaw = get(row, "title");
     const title = typeof titleRaw === "string" && titleRaw !== "" ? titleRaw : null;
     // `?id=` pins the exact upload; a number alone can match another language's chapter.
     const url = `/manga/${slug}/${shown}?id=${id}`;
-    const createdAt = prop(row, "createdAt");
-    const language = prop(row, "language");
+    const createdAt = get(row, "createdAt");
+    const language = get(row, "language");
     chapters.push({
       url,
       name: title !== null ? `Chapter ${shown}: ${title}` : `Chapter ${shown}`,
@@ -124,13 +113,13 @@ export default defineSource((ctx) => {
     try {
       root = await http.getJson(url, FRONTEND_HEADER);
     } catch (e) {
-      const status = httpStatusOf(e);
+      const status = errors.httpStatus(e);
       if (status !== 401 && status !== 403) throw e;
       // Earn the site's `__st` cookie the way a visitor does, then try once more.
       await http.get(`https://${domain}/`);
       root = await http.getJson(url, FRONTEND_HEADER);
     }
-    const data = prop(prop(prop(root, "result"), "data"), "json");
+    const data = get(get(get(root, "result"), "data"), "json");
     if (data === undefined) throw errors.parse(`${domain} answered ${procedure} without data`);
     return data;
   }
@@ -141,26 +130,26 @@ export default defineSource((ctx) => {
   }
 
   function mangaFrom(item: unknown, domain: string): MangaInput | null {
-    const slug = prop(item, "slug");
-    const title = prop(item, "title");
+    const slug = get(item, "slug");
+    const title = get(item, "title");
     if (typeof slug !== "string" || slug === "" || typeof title !== "string" || title === "") return null;
     const url = `/manga/${slug}`;
-    const tags = (strings(prop(item, "genres")) ?? []).map(tagNamed);
-    const score = prop(item, "score");
-    const cover = prop(item, "coverUrl");
-    const status = prop(item, "status");
-    const synopsis = prop(item, "synopsis");
+    const tags = (strings(get(item, "genres")) ?? []).map(tagNamed);
+    const score = get(item, "score");
+    const cover = get(item, "coverUrl");
+    const status = get(item, "status");
+    const synopsis = get(item, "synopsis");
     return {
       url,
       title,
-      altTitle: alternativeTitles(prop(item, "alternativeTitles"))[0] ?? null,
+      altTitle: alternativeTitles(get(item, "alternativeTitles"))[0] ?? null,
       publicUrl: toAbsoluteUrl(url, domain),
       rating: typeof score === "number" ? Math.fround(score / 5) : -1,
       isNsfw: true,
       coverUrl: typeof cover === "string" ? cover : null,
       tags: uniqueBy(tags, (t) => t.id),
       state: typeof status === "string" ? text.stateFromLabel(status) : null,
-      author: names(prop(item, "authors"))[0] ?? null,
+      author: names(get(item, "authors"))[0] ?? null,
       description: typeof synopsis === "string" ? synopsis : null,
     };
   }
@@ -187,15 +176,15 @@ export default defineSource((ctx) => {
       };
       const json = await call("search.query", input);
       const domain = ctx.domain();
-      return objects(prop(json, "hits"))
+      return objects(get(json, "hits"))
         .map((h) => mangaFrom(h, domain))
         .filter((m): m is MangaInput => m !== null);
     },
 
     async getDetails(manga) {
-      const slug = lastPathSegment(manga.url);
+      const slug = text.lastPathSegment(manga.url);
       const series = await call("series.bySlugWithGenres", { slug });
-      const seriesId = asInt(prop(series, "id"));
+      const seriesId = intOf(get(series, "id"));
       if (seriesId === undefined) throw errors.parse(`No series data for ${slug}`);
       const base = mangaFrom(series, ctx.domain());
       const rows = await call("series.chapters", { seriesId });
@@ -225,8 +214,8 @@ export default defineSource((ctx) => {
       const rows = await call("search.genres");
       const tags: Tag[] = [];
       for (const row of objects(rows)) {
-        const slug = prop(row, "slug");
-        const name = prop(row, "name");
+        const slug = get(row, "slug");
+        const name = get(row, "name");
         if (typeof slug !== "string" || slug === "" || typeof name !== "string") continue;
         tags.push({ id: slug, title: name });
       }

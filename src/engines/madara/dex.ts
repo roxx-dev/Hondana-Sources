@@ -25,7 +25,9 @@ import {
   type SourceContext,
   type Tag,
 } from "hondana";
-import { AsyncMutex, asciiLower, hostOf, urlEncode } from "../../lib/madara-util";
+import { AsyncMutex } from "../../lib/async";
+import { asciiLower } from "../../lib/text";
+import { hostOf, urlEncode } from "../../lib/url";
 
 /** Even with access, the CDN answers 403 unless the request carries a browser's image headers. */
 const IMAGE_HEADERS: Record<string, string> = {

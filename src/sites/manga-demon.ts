@@ -9,17 +9,10 @@ import {
   type MangaInput,
   type Tag,
 } from "hondana";
-import {
-  attrOpt,
-  chaptersOldestFirst,
-  noImages,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
-import { parseF32 } from "../lib/json";
+import { chaptersOldestFirst, noImages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * Manga Demon (demonicscans.org): plain PHP pages; all chapters free. Image paths contain the
@@ -77,16 +70,16 @@ export default defineSource((ctx) => {
     const items: MangaInput[] = [];
     for (const a of links) {
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       const img = a.first("img");
       const title = attrOpt(a, "title") ?? attrOpt(img, "alt") ?? textOpt(a);
-      if (title === null) continue;
+      if (title === undefined) continue;
       const src = attrOpt(img, "src");
       items.push({
         url: href,
         title: title.trim(),
         publicUrl: toAbsoluteUrl(href, domain),
-        coverUrl: src === null ? null : encoded(src),
+        coverUrl: src === undefined ? null : encoded(src),
       });
     }
     return uniqueBy(items, (m) => m.url);
@@ -106,7 +99,7 @@ export default defineSource((ctx) => {
       const domain = ctx.domain();
 
       const query = queryText(filter);
-      if (query !== null) {
+      if (query !== undefined) {
         // Top matches only, one page.
         if (page !== 1) return [];
         const url = `https://${domain}/search.php?manga=${urlEncode(query)}`;
@@ -148,19 +141,19 @@ export default defineSource((ctx) => {
       const tags: Tag[] = [];
       for (const li of doc.select("div.genres-list li")) {
         const name = textOpt(li);
-        if (name !== null) tags.push({ id: name.toLowerCase(), title: name });
+        if (name !== undefined) tags.push({ id: name.toLowerCase(), title: name });
       }
       const seen = new Set<string>();
       const rows: { url: string; name: string; date: number }[] = [];
       for (const a of doc.select("#chapters-list a.chplinks")) {
         const href = attrOpt(a, "href");
-        if (href === null || seen.has(href)) continue;
+        if (href === undefined || seen.has(href)) continue;
         seen.add(href);
         const date = textOpt(a.first("span"));
         rows.push({
           url: href.startsWith("/") ? href : `/${href}`,
           name: a.ownText(),
-          date: date === null ? 0 : dates.parse("yyyy-MM-dd", date),
+          date: date === undefined ? 0 : dates.parse("yyyy-MM-dd", date),
         });
       }
       const chapters = chaptersOldestFirst(rows, "Chapter", (u) => chapterNumberOf(u));
@@ -207,7 +200,7 @@ export default defineSource((ctx) => {
       for (const li of doc.select("#genres-container li")) {
         const value = attrOpt(li.first("input.genrespick"), "value");
         const label = textOpt(li);
-        if (value === null || label === null) continue;
+        if (value === undefined || label === undefined) continue;
         const name = label.replace(/ /g, " ").trim();
         if (name === "") continue;
         tags.push({ id: value, title: name });

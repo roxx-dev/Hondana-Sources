@@ -9,8 +9,11 @@ import {
   type PageInput,
   type Tag,
 } from "hondana";
-import { get, numOf, strOf } from "../lib/json";
-import { attrOpt, intOf, join2, stringsOf, textOpt, toAbsoluteUrl, trimSpaces, uniqueBy, urlEncode } from "../lib/sites-2-util";
+import { get, intOf, numOf, strings, strOf } from "../lib/json";
+import { join2 } from "../lib/async";
+import { attrOpt, textOpt } from "../lib/dom";
+import { trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * Webtoons (www.webtoons.com). Lists the originals and canvas grids; genres and "completed" are
@@ -77,6 +80,8 @@ export default defineSource((ctx) => {
       if (title === undefined) continue;
       const genre = textOpt(a.first(".genre"));
       out.push({
+        // A title's id is its `title_no`; a chapter's, the hash of `<title_no>-<episode>`.
+        id: no,
         url: String(no),
         title,
         // A real page: hosts derive the hotlink Referer from it. Grid links point at
@@ -105,8 +110,9 @@ export default defineSource((ctx) => {
       const title = strOf(entry, "title");
       if (no === undefined || title === undefined) continue;
       const thumb = strOf(entry, "thumbnailMobile") ?? strOf(entry, "thumbnail");
-      const names = stringsOf(get(entry, "authorNameList"));
+      const names = strings(get(entry, "authorNameList"));
       out.push({
+        id: no,
         url: String(no),
         title,
         publicUrl: `https://${domain}/${LANGUAGE}/list?title_no=${no}`,
@@ -137,6 +143,7 @@ export default defineSource((ctx) => {
       const released = numOf(entry, "exposureDateMillis");
       const title = strOf(entry, "episodeTitle");
       out.push({
+        id: `${no}-${number}`,
         url: link,
         name: title !== undefined && title !== "" ? title : `Episode ${number}`,
         number: Math.fround(number),

@@ -1,36 +1,29 @@
 import {
+  type ChapterInput,
+  type ContentType,
+  dates,
   defineSource,
   errors,
   html,
   http,
-  text,
-  type ChapterInput,
-  type ContentType,
   type ListFilter,
   type MangaInput,
   type MangaState,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
-import { get, strOf } from "../lib/json";
-import {
-  chunked,
-  intOf,
-  iso8601,
-  join2,
-  requirePages,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-2-util";
+import { get, intOf, strOf } from "../lib/json";
+import { PAGE_FETCH_LIMIT, chunked, join2 } from "../lib/async";
+import { requirePages } from "../lib/chapters";
+import { textOpt } from "../lib/dom";
+import { trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** ManhuaTop: JSON routes that take the page's own path as `path=`; details come from the HTML page. */
 
 const PAGE_SIZE = 24;
 const CHAPTERS_PER_PAGE = 30;
-const PAGE_FETCH_LIMIT = 4;
 const MAX_GENRES = 10;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
@@ -121,7 +114,7 @@ export default defineSource((ctx) => {
         url: `${base}${slug}/`,
         title: title !== "" ? title : slug,
         extra: extra !== "" ? extra : undefined,
-        date: date === undefined ? 0 : iso8601(date, false),
+        date: date === undefined ? 0 : dates.parseIsoStrict(date, false),
       });
     }
     return uniqueBy(entries, (e) => e.url).reverse();

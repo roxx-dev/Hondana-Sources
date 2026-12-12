@@ -10,7 +10,10 @@ import {
   type MangaState,
   type Tag,
 } from "hondana";
-import { attrOpt, noImages, queryText, textOpt, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites-4-util";
+import { noImages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** Mangapill (mangapill.com). */
 
@@ -38,14 +41,14 @@ function typeSlug(kind: ContentType): string | undefined {
   }
 }
 
-function labelledValue(doc: Document, label: string): string | null {
+function labelledValue(doc: Document, label: string): string | undefined {
   for (const l of doc.select("label")) {
     if (l.text() === label) {
       const value = l.nextSibling();
       if (value) return textOpt(value);
     }
   }
-  return null;
+  return undefined;
 }
 
 /** Each card links twice (cover, then title); merged by href into (href, title, cover). */
@@ -55,7 +58,7 @@ function mergeCards(doc: Document): { href: string; title: string; cover: string
   const covers = new Map<string, string>();
   for (const a of doc.select("a[href^='/manga/']")) {
     const href = attrOpt(a, "href");
-    if (href === null) continue;
+    if (href === undefined) continue;
     if (!titles.has(href) && !covers.has(href)) order.push(href);
     const t = a.text().trim();
     if (t !== "" && !titles.has(href)) titles.set(href, t);
@@ -78,7 +81,7 @@ export default defineSource((ctx) => {
   function listUrl(offset: number, filter: ListFilter): string {
     let url = `https://${ctx.domain()}/search?page=${Math.floor(offset / PAGE_SIZE) + 1}`;
     const query = queryText(filter);
-    if (query !== null) url += `&q=${urlEncode(query)}`;
+    if (query !== undefined) url += `&q=${urlEncode(query)}`;
     for (const tag of filter.tags) url += `&genre=${urlEncode(tag.id)}`;
     const kind = filter.contentTypes.map(typeSlug).find((s) => s !== undefined);
     if (kind !== undefined) url += `&type=${kind}`;
@@ -94,9 +97,9 @@ export default defineSource((ctx) => {
     for (const card of doc.select("div.grid > div")) {
       const a = card.first("a[href^='/manga/']");
       const href = attrOpt(a, "href");
-      if (!a || href === null) continue;
+      if (!a || href === undefined) continue;
       const title = textOpt(a);
-      if (title === null) continue;
+      if (title === undefined) continue;
       const img = card.first("img");
       items.push({
         url: href,
@@ -122,7 +125,7 @@ export default defineSource((ctx) => {
     async getList(offset, _order, filter) {
       // Search needs a facet; unfiltered, the site's own listing is its newest chapters (one page).
       const unfiltered =
-        queryText(filter) === null &&
+        queryText(filter) === undefined &&
         filter.tags.length === 0 &&
         filter.states.length === 0 &&
         !filter.contentTypes.some((t) => typeSlug(t) !== undefined);
@@ -156,7 +159,7 @@ export default defineSource((ctx) => {
       const chapters = links.flatMap((a, i) => {
         const href = attrOpt(a, "href");
         // The site publishes no chapter dates.
-        return href === null ? [] : [{ url: href, name: textOpt(a) ?? `Chapter ${i + 1}`, number: i + 1 }];
+        return href === undefined ? [] : [{ url: href, name: textOpt(a) ?? `Chapter ${i + 1}`, number: i + 1 }];
       });
 
       const out: MangaInput = {

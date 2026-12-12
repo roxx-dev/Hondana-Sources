@@ -8,7 +8,8 @@ import {
   type Document,
   type MangaInput,
 } from "hondana";
-import { attrOpt, textOpt, toAbsoluteUrl } from "../../lib/engines-b-util";
+import { attrOpt, textOpt } from "../../lib/dom";
+import { toAbsoluteUrl } from "../../lib/url";
 
 const PAGE_SIZE = 30;
 

@@ -12,17 +12,10 @@ import {
   type PageInput,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  PAGE_FETCH_LIMIT,
-  joinChunked,
-  nonEmpty,
-  settleAll,
-  toAbsoluteUrl,
-  uniqueBy,
-  unwrap,
-  urlEncode,
-} from "../lib/sites1-util";
+import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
+import { nonEmpty, parseF32, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
+import { attrOpt, textOpt } from "../lib/dom";
 
 /**
  * Comic Book Plus: public-domain comics. A series is a category (`/?cid=N`), each book (`/?dlid=N`)
@@ -57,14 +50,6 @@ interface Book {
   added: number | undefined;
 }
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
-const attrOpt = (e: Element | null | undefined, name: string): string | undefined => {
-  const v = e?.attr(name) ?? "";
-  return v === "" ? undefined : v;
-};
 const capture = (re: RegExp, s: string): string | undefined => re.exec(s)?.[1];
 
 function issueNumber(name: string): number | undefined {
@@ -211,7 +196,7 @@ export default defineSource((ctx) => {
     const all = [...firstTitles];
     const urls: string[] = [];
     for (let n = 1; n <= Math.min(last, 100); n++) urls.push(pageUrl(n));
-    const results = await joinChunked(
+    const results = await settleChunked(
       urls.map((u) => () => categoryPage(u)),
       PAGE_FETCH_LIMIT,
     );

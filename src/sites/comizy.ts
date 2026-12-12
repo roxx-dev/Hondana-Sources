@@ -12,8 +12,9 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, strOf } from "../lib/json";
-import { intOf, objects, queryText, strings, textOf, uniqueBy, urlEncode, urlPath } from "../lib/sites3-util";
+import { get, intOf, isObject, objects, strings, strOf, trimmedStr } from "../lib/json";
+import { queryText, uniqueBy } from "../lib/text";
+import { urlEncode, urlPath } from "../lib/url";
 
 const API = "https://api.comizy.io";
 const PAGE_SIZE = 20;
@@ -37,7 +38,7 @@ function segments(url: string): string[] {
 }
 
 function names(v: unknown): string[] {
-  return objects(v).flatMap((o) => textOf(o, "name") ?? []);
+  return objects(v).flatMap((o) => trimmedStr(o, "name") ?? []);
 }
 
 function genreTags(v: unknown): Tag[] {
@@ -74,7 +75,7 @@ export default defineSource((ctx) => {
 
   function mangaFrom(row: unknown): MangaInput | null {
     const slug = strOf(row, "slug");
-    const rawName = textOf(row, "name");
+    const rawName = trimmedStr(row, "name");
     if (!slug || rawName === undefined) return null;
     const title = text.decodeHtmlEntities(rawName);
     if (title === "") return null;
@@ -83,13 +84,13 @@ export default defineSource((ctx) => {
     return {
       url,
       title,
-      altTitle: textOf(row, "alt_name") ?? names(get(row, "alt_names"))[0] ?? null,
+      altTitle: trimmedStr(row, "alt_name") ?? names(get(row, "alt_names"))[0] ?? null,
       publicUrl: `https://${ctx.domain()}${url}`,
-      coverUrl: textOf(row, "cover") ?? null,
+      coverUrl: trimmedStr(row, "cover") ?? null,
       isNsfw: get(row, "is_adult") === true,
       state,
       tags: genreTags(get(row, "genres")),
-      description: textOf(row, "summary") ?? null,
+      description: trimmedStr(row, "summary") ?? null,
     };
   }
 
@@ -112,9 +113,9 @@ export default defineSource((ctx) => {
       if (page > MAX_PAGE) return [];
       let path = `titles/search?page=${page}&limit=${PAGE_SIZE}`;
       const query = queryText(filter);
-      if (query !== null) path += `&q=${urlEncode(query)}`;
+      if (query !== undefined) path += `&q=${urlEncode(query)}`;
       // No sort parameter is the site's "best match"; without a query it lists latest updates.
-      if (order === "RELEVANCE" && query !== null) path += "";
+      if (order === "RELEVANCE" && query !== undefined) path += "";
       else if (order === "NEWEST") path += "&sort=newest";
       else if (order === "POPULARITY") path += "&sort=views";
       else if (order === "RATING") path += "&sort=rating";
@@ -180,7 +181,7 @@ export default defineSource((ctx) => {
         const dateRaw = strOf(c, "updated_at") ?? strOf(c, "updatedAt");
         parsed.push({
           url: `/${slug}/${chapterSlug}`,
-          name: textOf(c, "name") ?? "",
+          name: trimmedStr(c, "name") ?? "",
           date: dateRaw === undefined ? 0 : dates.parseIso(dateRaw),
         });
       }
@@ -206,7 +207,7 @@ export default defineSource((ctx) => {
       const state = text.stateFromLabel(strOf(title, "status") ?? "");
       const result: MangaInput = {
         url: manga.url,
-        title: textOf(title, "name") ?? manga.title,
+        title: trimmedStr(title, "name") ?? manga.title,
         isNsfw: base !== null ? base.isNsfw : manga.isNsfw,
         chapters,
       };
@@ -216,7 +217,7 @@ export default defineSource((ctx) => {
       if (tags.length > 0) result.tags = tags;
       if (state !== null) result.state = state;
       if (people.length > 0) result.author = people.join(", ");
-      const summary = textOf(title, "summary");
+      const summary = trimmedStr(title, "summary");
       if (summary !== undefined) result.description = summary;
       return result;
     },
@@ -228,7 +229,7 @@ export default defineSource((ctx) => {
       const data = await api(`titles/by-slug/${urlEncode(slug)}/chapters/${urlEncode(chapterSlug)}?include=details`);
       const chapterJson = get(data, "chapter");
       let urls = strings(get(chapterJson, "images")) ?? [];
-      if (urls.length === 0) urls = objects(get(chapterJson, "pages")).flatMap((p) => textOf(p, "url") ?? []);
+      if (urls.length === 0) urls = objects(get(chapterJson, "pages")).flatMap((p) => trimmedStr(p, "url") ?? []);
       return uniqueBy(urls, (u) => u).map((url) => ({ url }));
     },
 

@@ -13,8 +13,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
-import { chunked, formatNumber, nonEmpty, seriesSlugIn, uniqueBy, urlEncode } from "../../lib/engines-a-util";
+import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
+import { chunked, PAGE_FETCH_LIMIT } from "../../lib/async";
+import { formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { seriesSlugIn, urlEncode } from "../../lib/url";
 
 /**
  * EZmanhwa: one JSON API for everything.
@@ -22,13 +24,11 @@ import { chunked, formatNumber, nonEmpty, seriesSlugIn, uniqueBy, urlEncode } fr
  * `params`: `apiBase` (optional) is the API root; without it the API is `https://api.<domain>/api/v1`.
  * The domain is the site's own, not the API host.
  *
- * The Rust source keyed chapters by the API's numeric ids; scripts can't set ids, so they are derived
- * from the urls.
+ * Chapters keep the API's numeric ids as their record ids (the url hash without one), as in the Rust source.
  */
 
 const PAGE_SIZE = 20;
 const CHAPTER_PAGE_SIZE = 100;
-const PAGE_FETCH_LIMIT = 4;
 const JSON_HEADERS = { Accept: "application/json, text/plain, */*" };
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
@@ -70,11 +70,6 @@ function typeValue(t: ContentType): string | undefined {
     default:
       return undefined;
   }
-}
-
-/** The array's objects, empty unless every element is one. */
-function objects(v: unknown): Record<string, unknown>[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as Record<string, unknown>[]) : [];
 }
 
 export default defineSource((ctx) => {
@@ -142,6 +137,7 @@ export default defineSource((ctx) => {
       const title = nonEmpty(strOf(entry, "title")?.trim());
       const created = strOf(entry, "createdAt");
       out.push({
+        id: idKey(intOf(entry, "id")),
         url: `/series/${slug}/chapters/${chapterSlug}`,
         name: `Chapter ${formatNumber(number)}` + (title === undefined ? "" : ` – ${title}`),
         number,
@@ -195,7 +191,7 @@ export default defineSource((ctx) => {
       const totalPages = Math.min(totalPagesRaw !== undefined && Number.isInteger(totalPagesRaw) ? totalPagesRaw : 1, 100);
       const urls: string[] = [];
       for (let p = 2; p <= totalPages; p++) urls.push(pageUrl(p));
-      for (const root of await chunked(urls, PAGE_FETCH_LIMIT, (u) => http.getJson(u, JSON_HEADERS))) {
+      for (const root of await chunked(urls.map((u) => () => http.getJson(u, JSON_HEADERS)), PAGE_FETCH_LIMIT)) {
         entries.push(...objects(get(root, "data")));
       }
       const chapters = chaptersFrom(slug, entries);

@@ -10,17 +10,9 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  attrOpt,
-  lastPathSegment,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-  urlPath,
-} from "../lib/sites3-util";
+import { attrOpt, textOpt } from "../lib/dom";
+import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 const PAGE_SIZE = 60;
 
@@ -68,7 +60,7 @@ export default defineSource((ctx) => {
       const options: [string, string][] = [];
       for (const o of doc.select("select[name=category] option")) {
         const number = attrOpt(o, "value");
-        if (number !== null) options.push([normalised(o.text()), number]);
+        if (number !== undefined) options.push([normalised(o.text()), number]);
       }
       categoryNumbers = options;
     }
@@ -90,9 +82,9 @@ export default defineSource((ctx) => {
     const out: MangaInput[] = [];
     for (const a of doc.select("div.grid > a.group")) {
       const href = urlPath(attrOpt(a, "href"));
-      if (href === null || !href.startsWith("/comic/")) continue;
+      if (href === undefined || !href.startsWith("/comic/")) continue;
       const title = textOpt(a.first("p"));
-      if (title === null) continue;
+      if (title === undefined) continue;
       out.push(manga(href, title, a.first("img")?.imageSrc(), domain));
     }
     return out;
@@ -105,9 +97,9 @@ export default defineSource((ctx) => {
       const a = card.first("a.block.text-sm.font-semibold");
       if (!a) continue;
       const href = urlPath(attrOpt(a, "href"));
-      if (href === null) continue;
+      if (href === undefined) continue;
       const title = textOpt(a);
-      if (title === null) continue;
+      if (title === undefined) continue;
       out.push(manga(href, title, card.first("img")?.imageSrc(), domain));
     }
     return out;
@@ -128,7 +120,7 @@ export default defineSource((ctx) => {
       // One status at a time on the site; both selected is the same as none.
       const status = filter.states.length === 1 ? (filter.states[0] === "ONGOING" ? "1" : filter.states[0] === "FINISHED" ? "2" : "") : "";
       const q = queryText(filter);
-      if (q !== null || status !== "") {
+      if (q !== undefined || status !== "") {
         const first = filter.tags[0];
         const category = first ? await categoryNumber(first) : "";
         const url = `https://${domain}/advanced-search?name=${urlEncode(q ?? "")}&status_id=${status}&type_id=&category=${category}&page=${page}`;
@@ -145,10 +137,10 @@ export default defineSource((ctx) => {
       const tags: Tag[] = [];
       for (const a of doc.select("a[href*=/comic-list/category/]")) {
         const path = urlPath(attrOpt(a, "href"));
-        if (path === null) continue;
-        const slug = lastPathSegment(path);
+        if (path === undefined) continue;
+        const slug = text.lastPathSegment(path);
         const name = textOpt(a);
-        if (name === null || slug === "") continue;
+        if (name === undefined || slug === "") continue;
         tags.push({ id: slug, title: name });
       }
       return { availableTags: uniqueBy(tags, (t) => t.id) };
@@ -163,16 +155,16 @@ export default defineSource((ctx) => {
       const tags: Tag[] = [];
       for (const a of doc.select("dl div:contains(Genres:) a")) {
         const name = textOpt(a);
-        if (name === null) continue;
+        if (name === undefined) continue;
         // The category slug, so a details page's genre filters like the genre list's.
         const p = urlPath(attrOpt(a, "href"));
-        const slug = p === null ? null : lastPathSegment(p);
+        const slug = p === undefined ? null : text.lastPathSegment(p);
         tags.push({ id: slug ? slug : name.toLowerCase(), title: name });
       }
       const authors: string[] = [];
       for (const a of doc.select("div:has(span:contains(Author:)) > a")) {
         const t = textOpt(a);
-        if (t !== null) authors.push(t);
+        if (t !== undefined) authors.push(t);
       }
       const description = textOpt(doc.first("h3:contains(Synopsis)")?.parent()?.parent()?.first("p"));
 
@@ -182,15 +174,15 @@ export default defineSource((ctx) => {
         .reverse()
         .forEach((a, index) => {
           const href = urlPath(attrOpt(a, "href"));
-          if (href === null) return;
+          if (href === undefined) return;
           const labelText = textOpt(a.first(".text-brand-400"));
-          const label = labelText === null ? null : trimLabel(labelText);
+          const label = labelText === undefined ? null : trimLabel(labelText);
           const dateText = textOpt(a.first(".text-slate-500"));
           chapters.push({
             url: href,
             name: issueName(label, index),
             number: (label === null ? undefined : parseF32(label)) ?? index + 1,
-            uploadDate: dateText === null ? 0 : dates.parse("d MMM yyyy", dateText),
+            uploadDate: dateText === undefined ? 0 : dates.parse("d MMM yyyy", dateText),
           });
         });
 
@@ -201,7 +193,7 @@ export default defineSource((ctx) => {
         url: manga.url,
         title,
         tags: uniqueBy(tags, (t) => t.id),
-        state: stateText === null ? null : text.stateFromLabel(stateText),
+        state: stateText === undefined ? null : text.stateFromLabel(stateText),
         author: authors.length === 0 ? null : authors.join(", "),
         chapters,
         description,

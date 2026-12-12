@@ -8,10 +8,12 @@ import {
   text,
   type Element,
   type FilterOptions,
-  type MangaInput,
   type Tag,
 } from "hondana";
-import { capitalized, percentDecodeStrict, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites1-util";
+import { capitalized, uniqueBy } from "../lib/text";
+import { percentDecodeStrict, toAbsoluteUrl, urlEncode } from "../lib/url";
+import { textOpt } from "../lib/dom";
+import { cleanTitle, galleryAdults, type GalleryConfig } from "../lib/gallery";
 
 /**
  * hentainexus.com: a GalleryAdults-style site whose reader page list is encrypted with a home-grown
@@ -20,12 +22,16 @@ import { capitalized, percentDecodeStrict, toAbsoluteUrl, uniqueBy, urlEncode } 
 
 const PAGE_SIZE = 30;
 
-const SELECT_GALLERY = "div.container div.columns div.column";
-const SELECT_GALLERY_LINK = "a";
-const SELECT_GALLERY_TITLE = ".card-header";
-const SELECT_TITLE = ".title";
-const SELECT_TAG = "tr:contains(Tags) td:nth-child(2)";
-const SELECT_AUTHOR = "tr:contains(Artist) td:nth-child(2) a";
+/** The site's selectors for the gallery engine (`lib/gallery`), whose list parsing it shares. */
+const CONFIG: GalleryConfig = {
+  selectGallery: "div.container div.columns div.column",
+  selectGalleryLink: "a",
+  selectGalleryTitle: ".card-header",
+  selectTitle: ".title",
+  selectTag: "tr:contains(Tags) td:nth-child(2)",
+  selectAuthor: "tr:contains(Artist) td:nth-child(2) a",
+  selectTotalPage: ".section div.container:nth-child(2) > div.box > div.columns div.column",
+};
 
 /**
  * The site has no tag index; common tags from its galleries (Nov 2026). Tags on a details page
@@ -50,17 +56,6 @@ const SELECT_PUBLISHED_DATE = "tr:contains(Published) td:nth-child(2)";
 const SELECT_DESCRIPTION = "tr:contains(Description) td:nth-child(2)";
 
 const PUBLISHER_COUNT = / \([\d,]+\)/g;
-const BRACKETED = /\[[^\]]+\]|\([^)]+\)/g;
-
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
-
-/** "[Circle (Artist)] Title [English]" → "Title". */
-function cleanTitle(raw: string): string {
-  return raw.replace(BRACKETED, "").replace(/\s+/g, " ").trim();
-}
 
 /** `/?q=tag:"blow job"` → `blow job`. */
 function searchValue(href: string): string {
@@ -142,34 +137,9 @@ function decrypt(encoded: string): string {
 }
 
 export default defineSource((ctx) => {
+  const gallery = galleryAdults(ctx, CONFIG, PAGE_SIZE);
   /** The last reader's images: (reader path, image URLs). */
   let cache: { path: string; images: string[] } | null = null;
-
-  function parseList(page: string, base: string): MangaInput[] {
-    const doc = html.parse(page, base);
-    const domain = ctx.domain();
-    const out: MangaInput[] = [];
-    for (const div of doc.select(SELECT_GALLERY)) {
-      const href = div.first(SELECT_GALLERY_LINK)?.attr("href") ?? "";
-      if (href === "") continue;
-      const title = cleanTitle(
-        div
-          .select(SELECT_GALLERY_TITLE)
-          .map((e) => e.text())
-          .join(" "),
-      );
-      if (title === "") continue;
-      const img = div.first("img")?.imageSrc();
-      out.push({
-        url: href,
-        title,
-        publicUrl: toAbsoluteUrl(href, domain),
-        isNsfw: true,
-        coverUrl: img === null || img === undefined ? null : toAbsoluteUrl(img, domain),
-      });
-    }
-    return out;
-  }
 
   async function readerImages(readerPath: string): Promise<string[]> {
     if (cache !== null && cache.path === readerPath && cache.images.length > 0) return cache.images;
@@ -218,7 +188,7 @@ export default defineSource((ctx) => {
       if (page > 1) url += `page/${page}`;
       if (terms.length > 0) url += `?q=${urlEncode(terms.join(" "))}`;
       const body = await http.getText(url);
-      return parseList(body, url);
+      return gallery.parseList(body, url);
     },
 
     async getDetails(manga) {
@@ -227,12 +197,12 @@ export default defineSource((ctx) => {
       const doc = html.parse(body, url);
 
       const tags: Tag[] = [];
-      for (const a of doc.select(`${SELECT_TAG} span.tag a`)) {
+      for (const a of doc.select(`${CONFIG.selectTag} span.tag a`)) {
         const value = searchValue(a.attr("href"));
         if (value === "") continue;
         tags.push({ id: value, title: text.titleCase(value) });
       }
-      const authorLink = doc.select(SELECT_AUTHOR)[0];
+      const authorLink = doc.select(CONFIG.selectAuthor)[0];
       const author = authorLink === undefined ? undefined : searchValue(authorLink.attr("href"));
       const readUrl = doc.first(SELECT_READ_URL)?.attr("href");
       const readerUrl = readUrl ? readUrl : manga.url;
@@ -241,7 +211,7 @@ export default defineSource((ctx) => {
       const publisher = publisherText === undefined ? undefined : publisherText.replace(PUBLISHER_COUNT, "");
       const publishedText = textOpt(doc.first(SELECT_PUBLISHED_DATE));
       const uploadDate = publishedText === undefined ? 0 : dates.parse("dd MMMM yyyy", publishedText);
-      const title = textOpt(doc.first(SELECT_TITLE));
+      const title = textOpt(doc.first(CONFIG.selectTitle));
 
       return {
         url: manga.url,
@@ -251,6 +221,7 @@ export default defineSource((ctx) => {
         ...(author ? { author } : {}),
         chapters: [
           {
+            id: manga.url,
             url: readerUrl,
             name: manga.title,
             number: 1,

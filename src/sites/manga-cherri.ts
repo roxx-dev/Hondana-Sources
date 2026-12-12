@@ -1,25 +1,12 @@
 import { defineSource, text, type Element, type MangaInput, type MangaState, type Tag } from "hondana";
-import {
-  chaptersOldestFirst,
-  fetchDoc,
-  linkTag,
-  parseF64,
-  pathIfAbsolute,
-  queryText,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-  type ChapterRow,
-} from "../lib/sites5-util";
+import { type ChapterRow, chaptersOldestFirst } from "../lib/chapters";
+import { fetchDoc, linkTag, textOpt } from "../lib/dom";
+import { parseF64, queryText, uniqueBy } from "../lib/text";
+import { pathIfAbsolute, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** MangaCherri: a server-rendered catalogue; `/manga` takes the site's own filter form. */
 const PAGE_SIZE = 24;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED"];
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
-}
 
 function chipTags(links: Element[]): Tag[] {
   const tags: Tag[] = [];

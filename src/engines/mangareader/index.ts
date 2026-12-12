@@ -18,8 +18,8 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../../lib/json";
-import { balancedSlice, charCount, nonEmpty, replaceAll, trimSpaces, uniqueBy, urlEncode } from "../../lib/engines-a-util";
+import { balancedSlice, charCount, nonEmpty, parseF32, replaceAll, trimSpaces, uniqueBy } from "../../lib/text";
+import { urlEncode } from "../../lib/url";
 
 /**
  * MangaReader (Themesia) theme.

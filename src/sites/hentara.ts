@@ -1,24 +1,17 @@
 import {
+  type ChapterInput,
+  dates,
   defineSource,
   http,
-  text,
-  type ChapterInput,
   type MangaInput,
   type PageInput,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
-import { get, isObject, strOf, type JsonObject } from "../lib/json";
-import {
-  intOf,
-  iso8601Fractional,
-  nonEmptyStr,
-  objects,
-  queryText,
-  strings,
-  uniqueBy,
-  toAbsoluteUrl,
-} from "../lib/sites5-util";
+import { get, intOf, isObject, type JsonObject, nonEmptyStr, objects, strings, strOf } from "../lib/json";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl } from "../lib/url";
 
 /**
  * Hentara serves its whole catalogue as static JSON, so listing, search and filters run here
@@ -161,7 +154,7 @@ export default defineSource((ctx) => {
           url: `/episodes/${slug}/${number}`,
           name: `Episode ${number}` + (title ? ` – ${title}` : ""),
           number: Math.fround(number),
-          uploadDate: iso8601Fractional(strOf(episode, "created_at")),
+          uploadDate: dates.parseIsoStrict(strOf(episode, "created_at"), true),
         });
       }
       chapters.sort((a, b) => cmp(a.number, b.number));

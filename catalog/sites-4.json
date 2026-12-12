@@ -9,5 +9,6 @@
   { "id": "stone-scape", "title": "Stone Scape", "domain": "stonescape.xyz", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/stone-scape.js" },
   { "id": "manga-go", "title": "Manga Go", "domain": "www.mangago.me", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-go.js" },
   { "id": "comic-hub-free", "title": "Comic Hub Free", "domain": "comichubfree.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/comic-hub-free.js" },
-  { "id": "manga-demon", "title": "Manga Demon", "domain": "demonicscans.org", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-demon.js" }
+  { "id": "manga-demon", "title": "Manga Demon", "domain": "demonicscans.org", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-demon.js" },
+  { "id": "panda-chaika", "title": "Panda Chaika", "domain": "panda.chaika.moe", "locale": "en", "nsfw": true, "status": "live", "engine": "site", "kind": "JSON API · archives", "script": "sites/panda-chaika.js" }
 ]

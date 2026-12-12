@@ -1,44 +1,32 @@
 import {
+  type ChapterInput,
+  type ContentType,
+  dates,
   defineSource,
   errors,
   http,
-  text,
-  type ChapterInput,
-  type ContentType,
   type Manga,
   type MangaInput,
   type MangaState,
   type PageInput,
   type Tag,
+  text,
 } from "hondana";
-import { get, isObject, parseInt32, strOf } from "../lib/json";
-import {
-  boolOf,
-  floatOf,
-  formatNumberF64,
-  intOf,
-  iso8601Fractional,
-  nonEmptyStr,
-  objects,
-  queryText,
-  strings,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { boolOf, get, intOf, isObject, nonEmptyStr, numOf, objects, strings, strOf } from "../lib/json";
+import { formatNumberF64, parseInt32, queryText, uniqueBy } from "../lib/text";
+import { urlEncode } from "../lib/url";
+import { PAGE_FETCH_LIMIT } from "../lib/async";
 
 /**
  * chikari.moe: a JSON API aggregator. Several groups can share a chapter number; the API picks
  * one scan to read, so each number is one chapter credited to every group that has it.
  *
- * The Rust source gave each chapter the id `generate_uid("<series path>/<number>")`. Scripts can't
- * set ids (the runtime hashes the chapter URL), so a chapter's URL is `<series path>/<number>`:
- * the same hash. `getPages` accepts that and the `<series path>/chapters/<number>` older saved
- * chapters carry.
+ * A chapter's url is `<series path>/chapters/<number>` and its id the hash of `<series path>/<number>`,
+ * as in the Rust source.
  */
 const PAGE_SIZE = 24;
 const CHAPTER_BATCH = 200;
 /** How many chapter batches to request at once. */
-const PAGE_FETCH_LIMIT = 4;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED", "UPCOMING"];
 /** `COMICS` is the site's OEL (original English-language) type. */
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA", "COMICS"];
@@ -65,7 +53,7 @@ export default defineSource((ctx) => {
       (t) => t.id,
     );
     const authors = objects(get(row, "authors")).flatMap((a) => strOf(a, "name") ?? []);
-    const rating = floatOf(row, "rating");
+    const rating = numOf(row, "rating");
     const status = strOf(row, "status");
     return {
       url,
@@ -101,7 +89,7 @@ export default defineSource((ctx) => {
     const seen = new Set<string>();
     const out: ChapterInput[] = [];
     for (const row of [...rows].reverse()) {
-      const number = floatOf(row, "number");
+      const number = numOf(row, "number");
       if (number === undefined) continue;
       const key = formatNumberF64(number);
       if (seen.has(key)) continue;
@@ -110,12 +98,13 @@ export default defineSource((ctx) => {
       const groups = objects(get(row, "scans")).flatMap((s) => strOf(s, "name") ?? []);
       const volume = strOf(row, "volume");
       out.push({
-        url: `${seriesPath}/${key}`,
+        id: `${seriesPath}/${key}`,
+        url: `${seriesPath}/chapters/${key}`,
         name: title ? `Chapter ${key}: ${title}` : `Chapter ${key}`,
         number: Math.fround(number),
         volume: (volume === undefined ? undefined : parseInt32(volume)) ?? 0,
         scanlator: groups.length === 0 ? null : groups.join(", "),
-        uploadDate: iso8601Fractional(strOf(row, "created_at")),
+        uploadDate: dates.parseIsoStrict(strOf(row, "created_at"), true),
       });
     }
     return out;
@@ -181,11 +170,7 @@ export default defineSource((ctx) => {
     },
 
     async getPages(chapter) {
-      // `<series>/chapters/<number>` as saved before, or `<series>/<number>`.
-      const slash = chapter.url.lastIndexOf("/");
-      const series = chapter.url.slice(0, slash);
-      const path = series.endsWith("/chapters") ? chapter.url : `${series}/chapters/${chapter.url.slice(slash + 1)}`;
-      const root = await get_(path);
+      const root = await get_(chapter.url);
       const pages: PageInput[] = (strings(get(root, "pages")) ?? []).filter((p) => p !== "").map((p) => ({ url: p }));
       return pages;
     },

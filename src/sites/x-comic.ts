@@ -13,17 +13,11 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  PAGE_FETCH_LIMIT,
-  joinChunked,
-  parseF64,
-  parseRfc2822,
-  toAbsoluteUrl,
-  uniqueBy,
-  unwrap,
-  urlEncode,
-} from "../lib/sites1-util";
+import { PAGE_FETCH_LIMIT, settleChunked, unwrap } from "../lib/async";
+import { parseRfc2822 } from "../lib/dates";
+import { parseF32, parseF64, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
+import { textOpt } from "../lib/dom";
 
 /**
  * xComic (comik.to). Chapters come from the title's English "source" (one per group) with the most
@@ -272,10 +266,6 @@ interface SourceCard {
   count: number;
 }
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
 
 function englishSources(doc: { select(css: string): Element[] }): SourceCard[] {
   const out: SourceCard[] = [];
@@ -407,7 +397,7 @@ export default defineSource((ctx) => {
       const pages = Math.min(Math.max(Math.ceil(source.count / perPage), 1), MAX_PAGES);
       const urls: string[] = [];
       for (let p = 2; p <= pages; p++) urls.push(pageUrl(p));
-      const results = await joinChunked(
+      const results = await settleChunked(
         urls.map((u) => () => http.getText(u)),
         PAGE_FETCH_LIMIT,
       );

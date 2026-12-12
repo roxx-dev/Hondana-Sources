@@ -12,16 +12,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import {
-  attrOpt,
-  tag,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-  utf8DecodeStrict,
-} from "../../lib/engines-b-util";
+import { utf8DecodeStrict } from "../../lib/codec";
+import { attrOpt, tag, textOpt } from "../../lib/dom";
+import { trimSpaces, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 20;
 
@@ -150,7 +144,8 @@ export default defineSource((ctx) => {
       for (const script of doc.select("script")) {
         const urls = slideUrls(script.data());
         if (urls === undefined) continue;
-        const pages: PageInput[] = urls.map((u) => ({ url: toAbsoluteUrl(u, domain) }));
+        // The id hashes the URL as decoded, before it is made absolute (stored ids depend on it).
+        const pages: PageInput[] = urls.map((u) => ({ id: u, url: toAbsoluteUrl(u, domain) }));
         if (pages.length > 0) return pages;
       }
       throw errors.parse(`No page list in ${url}`);
