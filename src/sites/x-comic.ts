@@ -13,6 +13,7 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
+import { chaptersOldestFirst } from "../lib/chapters";
 import { PAGE_FETCH_LIMIT, settleChunked, unwrap } from "../lib/async";
 import { parseRfc2822 } from "../lib/dates";
 import { cmp, parseF32, parseF64, uniqueBy } from "../lib/text";
@@ -406,12 +407,9 @@ export default defineSource((ctx) => {
         if (addPage(body, urls[i] as string) === 0 || rows.length >= source.count) break;
       }
     }
-    return rows.reverse().map((row, index) => ({
-      url: row.url,
-      name: row.name === "" ? `Chapter ${index + 1}` : row.name,
-      number: keyedChapterNumber(row.name) ?? index + 1,
+    return chaptersOldestFirst(rows, "Chapter", (_, name) => keyedChapterNumber(name)).map((chapter) => ({
+      ...chapter,
       scanlator: source.group ?? null,
-      uploadDate: row.date,
     }));
   }
 

@@ -1,5 +1,4 @@
 import {
-  type ChapterInput,
   dates,
   defineSource,
   type Document,
@@ -14,6 +13,7 @@ import {
   type Tag,
   text,
 } from "hondana";
+import { chaptersOldestFirst } from "../../lib/chapters";
 import { cmp, parseF32, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 import { fetchDoc, textOpt } from "../../lib/dom";
@@ -256,14 +256,7 @@ export default defineSource((ctx) => {
         });
       }
       // Rows are listed newest first; chapters go oldest first, numbered by position.
-      const chapters: ChapterInput[] = uniqueBy(rows, (r) => r.url)
-        .reverse()
-        .map((r, index) => ({
-          url: r.url,
-          name: r.name === "" ? `Chapter ${index + 1}` : r.name,
-          number: index + 1,
-          uploadDate: r.date,
-        }));
+      const chapters = chaptersOldestFirst(uniqueBy(rows, (r) => r.url), "Chapter", () => null);
 
       const averageText = textOpt(doc.first("#averagerate, span.avgrate"));
       const average = averageText === undefined ? undefined : parseF32(averageText.trim());
