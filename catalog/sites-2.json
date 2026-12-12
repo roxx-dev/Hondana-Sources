@@ -1,0 +1,11 @@
+[
+  { "id": "web-dex-scans", "title": "Web Dex Scans", "domain": "webdexscans.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/web-dex-scans.js" },
+  { "id": "webtoons", "title": "Webtoons", "domain": "www.webtoons.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "official platform", "script": "sites/webtoons.js" },
+  { "id": "project-suki", "title": "Project Suki", "domain": "projectsuki.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/project-suki.js" },
+  { "id": "x-bato", "title": "X Bato", "domain": "bato1.co.uk", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/x-bato.js" },
+  { "id": "manga-ck", "title": "Manga CK", "domain": "mangack.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-ck.js" },
+  { "id": "manhua-top", "title": "Manhua Top", "domain": "manhuatop.org", "locale": "en", "nsfw": false, "status": "challenge", "engine": "site", "kind": "JSON API", "script": "sites/manhua-top.js" },
+  { "id": "flame-comics", "title": "Flame Comics", "domain": "flamecomics.xyz", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/flame-comics.js" },
+  { "id": "like-manga", "title": "Like Manga", "domain": "mgread.io", "locale": "en", "nsfw": false, "status": "challenge", "engine": "site", "kind": "web scraper", "script": "sites/like-manga.js" },
+  { "id": "webtoon-club", "title": "Webtoon Club", "domain": "webtoonclub.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/webtoon-club.js" }
+]
