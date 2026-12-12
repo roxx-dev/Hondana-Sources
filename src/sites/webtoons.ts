@@ -10,7 +10,11 @@ import {
   type Tag,
 } from "hondana";
 import { get, numOf, strOf } from "../lib/json";
-import { attrOpt, intOf, join2, stringsOf, textOpt, toAbsoluteUrl, trimSpaces, uniqueBy, urlEncode } from "../lib/sites-2-util";
+import { join2 } from "../lib/async";
+import { attrOpt, textOpt } from "../lib/dom";
+import { intOf, strings } from "../lib/json";
+import { trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * Webtoons (www.webtoons.com). Lists the originals and canvas grids; genres and "completed" are
@@ -105,7 +109,7 @@ export default defineSource((ctx) => {
       const title = strOf(entry, "title");
       if (no === undefined || title === undefined) continue;
       const thumb = strOf(entry, "thumbnailMobile") ?? strOf(entry, "thumbnail");
-      const names = stringsOf(get(entry, "authorNameList"));
+      const names = strings(get(entry, "authorNameList"));
       out.push({
         url: String(no),
         title,

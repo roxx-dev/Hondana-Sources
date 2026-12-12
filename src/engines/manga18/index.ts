@@ -12,16 +12,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import {
-  attrOpt,
-  tag,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-  utf8DecodeStrict,
-} from "../../lib/engines-b-util";
+import { utf8DecodeStrict } from "../../lib/codec";
+import { attrOpt, tag, textOpt } from "../../lib/dom";
+import { trimSpaces, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 20;
 

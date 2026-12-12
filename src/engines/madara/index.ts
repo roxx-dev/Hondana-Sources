@@ -28,14 +28,10 @@ import {
   type SourceContext,
   type Tag,
 } from "hondana";
-import { isObject, parseF32 } from "../../lib/json";
-import {
-  hostErrorOf,
-  parseUsize,
-  sliceBetween,
-  uniqueBy,
-  urlEncode,
-} from "../../lib/madara-util";
+import { errorKind } from "../../lib/errors";
+import { isObject } from "../../lib/json";
+import { parseF32, parseUsize, sliceBetween, uniqueBy } from "../../lib/text";
+import { urlEncode } from "../../lib/url";
 import { DEX_CAPABILITIES, DEX_CONTENT_TYPES, DEX_SORT_ORDERS, DEX_STATES, createDexSession } from "./dex";
 import { ZIN_STATES, loadChapters as loadZinChapters, zinStatusSlug } from "./zinmanga";
 
@@ -305,8 +301,7 @@ export default defineSource((ctx: SourceContext) => {
     try {
       return await http.getText(url);
     } catch (e) {
-      const wire = hostErrorOf(e);
-      if (wire?.kind === "httpStatus" && wire.code === 404 && page > 0) {
+      if (errors.httpStatus(e) === 404 && page > 0) {
         log.info(`page ${page + 1} is 404 host=${ctx.domain()} — end of catalogue`);
         return null;
       }
@@ -1011,12 +1006,12 @@ export default defineSource((ctx: SourceContext) => {
           const res = await http.postAjax(ajaxUrl, { form: ajaxPayload(page, order, filter) });
           doc = { html: res.text(), url: ajaxUrl };
         } catch (e) {
-          const wire = hostErrorOf(e);
-          if (wire?.kind === "httpStatus" && wire.code !== undefined && AJAX_DISABLED_CODES.includes(wire.code)) {
-            log.info(`admin-ajax disabled (${wire.code}) host=${domain} — using static listing pages`);
+          const status = errors.httpStatus(e);
+          if (status !== null && AJAX_DISABLED_CODES.includes(status)) {
+            log.info(`admin-ajax disabled (${status}) host=${domain} — using static listing pages`);
             ajaxDisabled.add(domain);
             doc = await staticList(page, order, filter);
-          } else if (wire?.kind === "firewallBlocked") {
+          } else if (errorKind(e) === "firewallBlocked") {
             // Some sites firewall admin-ajax for non-browsers while their pages only need the bot
             // check: lift the host cooldown that block set, then list from the pages.
             log.info(`admin-ajax firewalled host=${domain} — using static listing pages`);

@@ -12,16 +12,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, strOf } from "../lib/json";
-import {
-  arrOf,
-  floatOf,
-  formatNumber,
-  intOf,
-  nonEmptyStr,
-  spaced,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { arrOf, intOf, nonEmptyStr, numOf } from "../lib/json";
+import { formatNumber, spaced, uniqueBy } from "../lib/text";
+import { urlEncode } from "../lib/url";
 
 /**
  * Toon18x: the site's own `/api/v1`; `is_premium` chapters are left out.
@@ -91,7 +84,7 @@ export default defineSource((ctx) => {
       arrOf(row, "genres").flatMap((g) => tagOf(g) ?? []),
       (t) => t.id,
     );
-    const avg = floatOf(row, "rating_avg");
+    const avg = numOf(row, "rating_avg");
     const rating = avg !== undefined && avg > 0 ? Math.fround(avg / 5) : undefined;
     const people = [...names(get(row, "authors"), "name"), ...names(get(row, "artists"), "name")];
     const status = strOf(row, "status");
@@ -117,7 +110,7 @@ export default defineSource((ctx) => {
     for (const row of rows) {
       const id = intOf(row, "id");
       if (id === undefined) continue;
-      const number = Math.fround(floatOf(row, "chapter_number") ?? 0);
+      const number = Math.fround(numOf(row, "chapter_number") ?? 0);
       const title = spaced(strOf(row, "title"));
       const volume = intOf(row, "volume_number");
       const published = strOf(row, "published_at");

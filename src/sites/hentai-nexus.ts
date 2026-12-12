@@ -11,7 +11,8 @@ import {
   type MangaInput,
   type Tag,
 } from "hondana";
-import { capitalized, percentDecodeStrict, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites1-util";
+import { capitalized, uniqueBy } from "../lib/text";
+import { percentDecodeStrict, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * hentainexus.com: a GalleryAdults-style site whose reader page list is encrypted with a home-grown

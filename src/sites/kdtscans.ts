@@ -10,17 +10,10 @@ import {
   type MangaState,
   type Tag,
 } from "hondana";
-import { numOf, parseF32, strOf } from "../lib/json";
-import {
-  attrOpt,
-  balancedSlice,
-  capitalizeFirst,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites3-util";
+import { numOf, strOf } from "../lib/json";
+import { attrOpt, textOpt } from "../lib/dom";
+import { balancedSlice, capitalizeFirst, parseF32, trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 const PAGE_SIZE = 24;
 const ADULT_GENRES = ["adult", "erotica", "mature", "smut", "hentai"];
@@ -55,7 +48,7 @@ function jsonArray(key: string, payload: string): Record<string, unknown>[] | nu
   const start = at + key.length;
   if (payload[start] !== "[") return null;
   const array = balancedSlice(payload, start, ['"']);
-  if (array === null) return null;
+  if (array === undefined) return null;
   try {
     const rows: unknown = JSON.parse(array);
     if (Array.isArray(rows) && rows.every((r) => typeof r === "object" && r !== null && !Array.isArray(r))) {
@@ -108,18 +101,18 @@ export default defineSource((ctx) => {
       const items: MangaInput[] = [];
       for (const a of doc.select("a.block[href^=/series/]")) {
         const href = attrOpt(a, "href");
-        if (href === null) continue;
+        if (href === undefined) continue;
         const h = a.first("h3");
-        const title = h ? (attrOpt(h, "title") ?? textOpt(h)) : null;
-        if (title === null) continue;
+        const title = h ? (attrOpt(h, "title") ?? textOpt(h)) : undefined;
+        if (title === undefined) continue;
         const src = a.first("img");
-        const cover = src ? attrOpt(src, "src") : null;
+        const cover = src ? attrOpt(src, "src") : undefined;
         items.push({
           url: href,
           title,
           publicUrl: toAbsoluteUrl(href, domain),
           isNsfw: href.includes("-r18"),
-          coverUrl: cover === null ? null : toAbsoluteUrl(cover, domain),
+          coverUrl: cover === undefined ? null : toAbsoluteUrl(cover, domain),
         });
       }
       return uniqueBy(items, (m) => m.url);
@@ -136,7 +129,7 @@ export default defineSource((ctx) => {
         const parts = a.attr("href").split("genre=");
         const key = parts[parts.length - 1] ?? "";
         const name = textOpt(a);
-        if (name === null || key === "") continue;
+        if (name === undefined || key === "") continue;
         tags.push({ id: key, title: name });
       }
       const uniqueTags = uniqueBy(tags, (t) => t.id);

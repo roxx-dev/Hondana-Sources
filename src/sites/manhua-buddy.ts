@@ -12,18 +12,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  attrOpt,
-  chaptersOldestFirst,
-  cmpStr,
-  noImages,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { chaptersOldestFirst, noImages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { cmpStr, parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** manhuabuddy.com (not ManhwaBuddy). Only main-list cards carry `.item-meta-bottom`; sidebar rankings don't. */
 
@@ -76,7 +68,7 @@ export default defineSource((ctx) => {
     const query = queryText(filter);
     const tag = filter.tags[0];
     const type = typeSlug(filter.contentTypes[0]);
-    if (query !== null) return `${base}/search?s=${urlEncode(query)}&page=${page}`;
+    if (query !== undefined) return `${base}/search?s=${urlEncode(query)}&page=${page}`;
     if (tag) return `${base}/genre/${tag.id}?page=${page}`;
     if (filter.states.includes("FINISHED")) return `${base}/completed-manhwa?page=${page}`;
     if (order === "POPULARITY") {
@@ -97,7 +89,7 @@ export default defineSource((ctx) => {
       const a = (titleLink && !isBrokenHref(titleLink.attr("href")) ? titleLink : null) ?? li.first(".manga-cover a");
       if (!a) continue;
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       if (seen.has(href)) continue;
       seen.add(href);
       const title = titleLink ? titleLink.text() : a.text();
@@ -123,7 +115,7 @@ export default defineSource((ctx) => {
       if (key === "" || name === "") continue;
       tags.push({ id: key, title: name });
     }
-    const authors = (line("Authors")?.select("a") ?? []).map((a) => textOpt(a)).filter((t): t is string => t !== null);
+    const authors = (line("Authors")?.select("a") ?? []).map((a) => textOpt(a)).filter((t): t is string => t !== undefined);
     const descEl = doc.first("div.desc");
     const description = descEl ? cleanDescription(textWithoutH2(descEl.innerHtml())) : null;
 
@@ -142,7 +134,7 @@ export default defineSource((ctx) => {
       state: text.stateFromLabel(textOpt(line("Status")) ?? ""),
     };
     const alt = textOpt(doc.first("h2.alternative"));
-    if (alt !== null) out.altTitle = alt;
+    if (alt !== undefined) out.altTitle = alt;
     const rating = parseF32(textOpt(doc.first("span.avgrate")) ?? "");
     if (rating !== undefined) out.rating = Math.fround(rating / 5);
     const cover = doc.first("div.comic-thumb-detail img")?.imageSrc();

@@ -16,8 +16,8 @@ import {
   type PageInput,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import { lastPathSegment, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites1-util";
+import { parseF32, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * Manga Fox (fanfox.net). Pages come from the mobile "roll" reader (the desktop one packs them in
@@ -161,7 +161,7 @@ const attrOpt = (e: Element | null | undefined, name: string): string | undefine
 
 /** A genre link: the last path segment as the id, the link text as the title (neither empty). */
 function linkTag(a: Element): Tag | undefined {
-  const key = lastPathSegment(a.attr("href"));
+  const key = text.lastPathSegment(a.attr("href"));
   if (key === "") return undefined;
   const title = textOpt(a);
   return title === undefined ? undefined : { id: key, title };

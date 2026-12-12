@@ -14,14 +14,16 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf } from "../../lib/json";
-import {
-  generateUid,
-  parseInt64,
-  tag,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../../lib/engines-b-util";
+import { tag } from "../../lib/dom";
+import { parseInt64, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
+
+/** TEMP (step 2 replaces it with an id key). */
+function generateUid(s: string): number {
+  let hash = BigInt(0);
+  for (const c of s) hash = BigInt.asIntN(64, hash * BigInt(31) + BigInt(c.codePointAt(0) ?? 0));
+  return Number(hash === BigInt(0) ? BigInt(-1) : hash);
+}
 
 const PAGE_SIZE = 12;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "ABANDONED", "PAUSED"];

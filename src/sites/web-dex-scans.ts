@@ -15,7 +15,8 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
-import { formatNumber, httpStatusOf, toAbsoluteUrl, trimSpaces, uniqueBy, urlEncode } from "../lib/sites-2-util";
+import { formatNumber, trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * WebDexScans. Reads the site's Supabase database directly (its pages are behind Cloudflare, the
@@ -117,7 +118,7 @@ export default defineSource((ctx) => {
       });
       return intoObjects(v);
     } catch (e) {
-      if (httpStatusOf(e) === 401) {
+      if (errors.httpStatus(e) === 401) {
         cached = null;
         throw errors.unsupported("WebDexScans refused the request. Try again.");
       }

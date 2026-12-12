@@ -9,7 +9,8 @@ import {
   type PageInput,
   type SortOrder,
 } from "hondana";
-import { get, isObject, numOf, parseF32, parseInt32, strOf } from "../../lib/json";
+import { parseF32, parseInt32 } from "../../lib/text";
+import { get, isObject, numOf, strOf } from "../../lib/json";
 
 /** Guya reader engine: one call returns the whole catalogue. No per-site settings. */
 export default defineSource((ctx) => {

@@ -9,7 +9,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, strOf } from "../lib/json";
-import { arrOf, floatOf, queryText, toAbsoluteUrl, trimmedStr, urlEncode } from "../lib/sites5-util";
+import { arrOf, numOf, trimmedStr } from "../lib/json";
+import { queryText } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * MilfToon (milftoon.xxx). Was a Madara site; by Nov 2026 it is a Vue app over its own JSON API:
@@ -33,10 +35,10 @@ function stateOf(item: unknown): MangaState | null {
 
 /** List items carry `rating` (0–5, or null); comics carry `ratingSum` / `ratingCount`. */
 function rating(item: unknown): number {
-  let stars = floatOf(item, "rating");
+  let stars = numOf(item, "rating");
   if (stars === undefined) {
-    const count = floatOf(item, "ratingCount");
-    const sum = floatOf(item, "ratingSum");
+    const count = numOf(item, "ratingCount");
+    const sum = numOf(item, "ratingSum");
     if (count !== undefined && count > 0 && sum !== undefined) stars = sum / count;
   }
   return stars === undefined ? -1 : Math.fround(stars / 5);
@@ -106,7 +108,7 @@ export default defineSource((ctx) => {
       const json: unknown = await http.getJson(api(manga.url));
       const base = mangaOf(json);
       const rows = [...arrOf(json, "chapters")].sort(
-        (a, b) => Math.trunc(floatOf(a, "position") ?? 0) - Math.trunc(floatOf(b, "position") ?? 0),
+        (a, b) => Math.trunc(numOf(a, "position") ?? 0) - Math.trunc(numOf(b, "position") ?? 0),
       );
       const chapters: ChapterInput[] = [];
       rows.forEach((c, i) => {
@@ -115,7 +117,7 @@ export default defineSource((ctx) => {
         const name = trimmedStr(c, "name") ?? `Chapter ${i + 1}`;
         const extra = trimmedStr(c, "nameExtend");
         const published = strOf(c, "publishedAt");
-        const position = floatOf(c, "position");
+        const position = numOf(c, "position");
         chapters.push({
           url: `${manga.url}/${slug}`,
           name: extra === undefined ? name : `${name} ${extra}`,

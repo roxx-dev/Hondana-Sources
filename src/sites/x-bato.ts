@@ -1,28 +1,21 @@
 import {
+  type ChapterInput,
+  type ContentType,
+  dates,
   defineSource,
   html,
   http,
-  text,
-  type ChapterInput,
-  type ContentType,
   type ListFilter,
   type MangaInput,
   type MangaState,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
-import {
-  attrOpt,
-  formatNumber,
-  parseRelativeEnglish,
-  requirePages,
-  textOpt,
-  toAbsoluteUrl,
-  trimNonEmpty,
-  uniqueBy,
-  urlEncode,
-  urlPath,
-} from "../lib/sites-2-util";
+import { requirePages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { formatNumber, trimNonEmpty, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /**
  * Xbato. The title page shows only the latest 20 chapters; the full list is the reader's dropdown.
@@ -59,7 +52,7 @@ function filterQuery(page: number, order: SortOrder, filter: ListFilter): string
  * Chapter rows (url, label) in reading order, deduped. The number comes from the label, else the
  * URL; past the first row, one without a positive number takes its position.
  */
-function buildChapters(rows: [string, string | undefined][], dates: Map<string, number>): ChapterInput[] {
+function buildChapters(rows: [string, string | undefined][], recentDates: Map<string, number>): ChapterInput[] {
   return uniqueBy([...rows].reverse(), (r) => r[0]).map(([url, label], index) => {
     const number = (label === undefined ? null : text.chapterNumber(label)) ?? text.chapterNumberInUrl(url);
     return {
@@ -67,7 +60,7 @@ function buildChapters(rows: [string, string | undefined][], dates: Map<string, 
       name: label ?? `Chapter ${formatNumber(number)}`,
       number: number > 0 || index === 0 ? number : index + 1,
       volume: 0,
-      uploadDate: dates.get(url) ?? 0,
+      uploadDate: recentDates.get(url) ?? 0,
     };
   });
 }
@@ -128,13 +121,13 @@ export default defineSource((ctx) => {
       const doc = html.parse(await http.getText(url), url);
 
       // The latest 20, with relative dates.
-      const dates = new Map<string, number>();
+      const recentDates = new Map<string, number>();
       const recent: string[] = [];
       const fallbackRows: [string, string | undefined][] = [];
       for (const a of doc.select("#chapter-list li a")) {
         const path = urlPath(attrOpt(a, "href"));
         if (path === undefined) continue;
-        dates.set(path, parseRelativeEnglish(a.last("span")?.text()));
+        recentDates.set(path, dates.parseRelativeEnglish(a.last("span")?.text()));
         recent.push(path);
         fallbackRows.push([path, attrOpt(a, "title")]);
       }
@@ -170,7 +163,7 @@ export default defineSource((ctx) => {
         }
       }
       if (rows.length === 0) rows = fallbackRows;
-      const chapters = buildChapters(rows, dates);
+      const chapters = buildChapters(rows, recentDates);
 
       const adult = uniqueTags.some((t) => ADULT_GENRES.includes(t.id));
       return {

@@ -12,17 +12,11 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import {
-  attrOpt,
-  joinAll,
-  noImages,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { joinAll } from "../lib/async";
+import { noImages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { queryText, trimSpaces, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** Weeb Central: htmx fragments for search, the full chapter list and the reader's images. */
 
@@ -138,7 +132,7 @@ export default defineSource((ctx) => {
         const link = article.first("a.line-clamp-1");
         const href = attrOpt(link, "href");
         const title = textOpt(link);
-        if (href === null || title === null) continue;
+        if (href === undefined || title === undefined) continue;
         out.push({
           url: href,
           title,
@@ -160,12 +154,12 @@ export default defineSource((ctx) => {
       const tags: Tag[] = [...manga.tags];
       for (const a of doc.select("a[href*='included_tag=']")) {
         const t = textOpt(a);
-        if (t !== null) tags.push({ id: t, title: t });
+        if (t !== undefined) tags.push({ id: t, title: t });
       }
       const links = chapterDoc.select("a[href*='/chapters/']").reverse();
       const chapters = links.flatMap((a, i) => {
         const href = attrOpt(a, "href");
-        if (href === null) return [];
+        if (href === undefined) return [];
         const name = textOpt(a.first("span.grow span")) ?? a.text();
         return [
           {
@@ -215,7 +209,7 @@ export default defineSource((ctx) => {
         .select("input[id^='tag-']")
         .filter((i) => i.attr("id").endsWith("-value"))
         .map((i) => attrOpt(i, "value"))
-        .filter((v): v is string => v !== null);
+        .filter((v): v is string => v !== undefined);
       const tags = uniqueBy(names, (n) => n).map((n) => ({ id: n, title: n }));
       return { availableTags: tags, availableStates: STATES, availableContentTypes: TYPES };
     },

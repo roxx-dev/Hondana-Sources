@@ -13,28 +13,17 @@ import {
   type Tag,
 } from "hondana";
 import { get, strOf } from "../lib/json";
-import {
-  attrOpt,
-  chunked,
-  formatNumber,
-  httpStatusOf,
-  intOf,
-  nonEmpty,
-  requirePages,
-  textOpt,
-  toAbsoluteUrl,
-  toTitleCase,
-  trimNonEmpty,
-  uniqueBy,
-  urlEncode,
-  urlPath,
-} from "../lib/sites-2-util";
+import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
+import { requirePages } from "../lib/chapters";
+import { attrOpt, textOpt } from "../lib/dom";
+import { intOf } from "../lib/json";
+import { formatNumber, nonEmpty, toTitleCase, trimNonEmpty, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /** LikeManga (mgread.io), WordPress "Init Manga" theme: HTML lists, JSON search/details/chapters. */
 
 const PAGE_SIZE = 24;
 const CHAPTER_BATCH = 50;
-const PAGE_FETCH_LIMIT = 4;
 const ADULT_GENRES = ["smut", "adult", "hentai", "mature", "ecchi", "yaoi", "yuri"];
 
 /** Anime posts live under /manga/anime-… and have no pages. */
@@ -82,7 +71,7 @@ export default defineSource((ctx) => {
       source = await http.getText(url);
     } catch (e) {
       // Past the last page.
-      if (httpStatusOf(e) === 404 && page > 1) return [];
+      if (errors.httpStatus(e) === 404 && page > 1) return [];
       throw e;
     }
     const doc = html.parse(source, url);

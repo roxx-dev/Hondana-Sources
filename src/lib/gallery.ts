@@ -14,7 +14,9 @@ import {
   type SourceContext,
   type Tag,
 } from "hondana";
-import { attrOpt, ownTextOpt, tag, textOpt, toAbsoluteUrl, uniqueBy, urlEncode } from "./engines-b-util";
+import { attrOpt, ownTextOpt, tag, textOpt } from "./dom";
+import { uniqueBy } from "./text";
+import { toAbsoluteUrl, urlEncode } from "./url";
 
 /** The selectors a site can override. */
 export interface GalleryConfig {

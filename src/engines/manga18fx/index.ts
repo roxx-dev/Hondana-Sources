@@ -1,20 +1,21 @@
 import {
+  type ChapterInput,
   dates,
   defineSource,
-  html,
-  http,
-  text,
-  type ChapterInput,
   type Document,
   type Element,
+  errors,
   type FilterOptions,
+  html,
+  http,
   type ListFilter,
   type MangaInput,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
-import { parseF32 } from "../../lib/json";
-import { httpStatusOf, toAbsoluteUrl, uniqueBy, urlEncode } from "../../lib/sites1-util";
+import { parseF32, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 /**
  * Manga18Fx's custom (non-WordPress) theme, shared by MangaDass, MangaDNA, Manga18Fx and Manhwa18.cc.
@@ -184,7 +185,7 @@ export default defineSource((ctx) => {
     try {
       body = await http.getText(url);
     } catch (e) {
-      if (httpStatusOf(e) === 404) return [[], null];
+      if (errors.httpStatus(e) === 404) return [[], null];
       throw e;
     }
     const doc = html.parse(body, url);

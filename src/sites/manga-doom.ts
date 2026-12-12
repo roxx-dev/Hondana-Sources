@@ -11,19 +11,10 @@ import {
   type MangaInput,
   type Tag,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  attrOpt,
-  cmpStr,
-  linkPath,
-  noImages,
-  ownTextOpt,
-  queryText,
-  textOpt,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { noImages } from "../lib/chapters";
+import { attrOpt, ownTextOpt, textOpt } from "../lib/dom";
+import { cmpStr, parseF32, queryText, uniqueBy } from "../lib/text";
+import { linkParts, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * Manga-Doom: the old MangaReader layout. Its catalogue looks frozen since ~2022 and its dates
@@ -52,8 +43,8 @@ function coverOnCdn(url: string | null, cdn: string): string | null {
 /** Stores paths, so a domain move keeps saved titles working. */
 function pathOf(href: string): string {
   if (!href.startsWith("http")) return href;
-  const p = linkPath(href);
-  if (p === null) return href;
+  const p = linkParts(href)?.path;
+  if (p === undefined) return href;
   return p === "" ? "/" : p;
 }
 
@@ -86,11 +77,11 @@ export default defineSource((ctx) => {
 
   function mangaFrom(a: Element, img: Element | null, cdn: string, domain: string): MangaInput | null {
     const href = attrOpt(a, "href");
-    if (href === null) return null;
+    if (href === undefined) return null;
     const path = pathOf(href);
     // The link text carries a stray rank number; the cover's alt is clean.
     const title = attrOpt(img, "alt") ?? ownTextOpt(a) ?? textOpt(a);
-    if (title === null) return null;
+    if (title === undefined) return null;
     if (path === "" || path === "/") return null;
     return {
       url: path,
@@ -130,7 +121,7 @@ export default defineSource((ctx) => {
       const base = `https://${domain}`;
 
       const query = queryText(filter);
-      if (query !== null) {
+      if (query !== undefined) {
         const url = `${base}/advanced-search?term=${urlEncode(query)}&page=${page}`;
         return parseRows(await http.getText(url), url, cdn);
       }
@@ -167,19 +158,19 @@ export default defineSource((ctx) => {
       }
       const field = (key: string): string | null => {
         const t = textOpt(fields.get(key));
-        return t === null || t === "-" ? null : t;
+        return t === undefined || t === "-" ? null : t;
       };
 
       const tags: Tag[] = [];
       for (const a of fields.get("categories")?.select("a") ?? []) {
         const key = text.lastPathSegment(a.attr("href"));
         const title = textOpt(a);
-        if (key !== "" && title !== null) tags.push({ id: key, title });
+        if (key !== "" && title !== undefined) tags.push({ id: key, title });
       }
       const paths = doc
         .select("ul.chapter-list li a")
         .map((a) => attrOpt(a, "href"))
-        .filter((h): h is string => h !== null)
+        .filter((h): h is string => h !== undefined)
         .map(pathOf);
       const chapters: ChapterInput[] = uniqueBy(paths, (p) => p)
         .reverse()
@@ -234,7 +225,7 @@ export default defineSource((ctx) => {
         if (key === "" || seen.has(key)) continue;
         seen.add(key);
         const name = attrOpt(a, "title") ?? textOpt(a);
-        if (name === null) continue;
+        if (name === undefined) continue;
         tags.push({ id: key, title: name });
       }
       tags.sort((a, b) => cmpStr(a.title, b.title));

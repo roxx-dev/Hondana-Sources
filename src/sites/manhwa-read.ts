@@ -11,15 +11,11 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, strOf } from "../lib/json";
-import {
-  fetchDoc,
-  parseJsonBytes,
-  queryText,
-  strictBase64Decode,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { strictBase64Decode } from "../lib/codec";
+import { fetchDoc, textOpt } from "../lib/dom";
+import { parseJsonBytes } from "../lib/json";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * manhwaread.com: a WordPress theme whose reader carries its page list as base64 JSON in
@@ -67,11 +63,6 @@ function readerPages(source: string): string[] | null {
     if (src !== undefined) out.push(`${root}/${src}`);
   }
   return out;
-}
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
 }
 
 export default defineSource((ctx) => {

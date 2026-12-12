@@ -11,15 +11,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf } from "../../lib/json";
-import {
-  formatF32,
-  httpStatusOf,
-  parseF64,
-  tag,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../../lib/engines-b-util";
+import { tag } from "../../lib/dom";
+import { formatNumber, parseF64, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 20;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "ABANDONED", "PAUSED"];
@@ -74,7 +68,7 @@ function strs(v: unknown): string[] | undefined {
 
 /** A chapter number as a label: whole numbers keep ".0" ("Chapter 3.0"). */
 function floatLabel(n: number): string {
-  return Number.isFinite(n) && Number.isInteger(n) && Math.abs(n) < 1e16 ? n.toFixed(1) : formatF32(n);
+  return Number.isFinite(n) && Number.isInteger(n) && Math.abs(n) < 1e16 ? n.toFixed(1) : formatNumber(n);
 }
 
 /** An integer, or a float with no fractional part. */
@@ -150,7 +144,7 @@ export default defineSource((ctx) => {
       } catch (error) {
         // Past the last page the API answers 404 "Invalid page.". Only call it the end when the
         // previous page says `last: true`; any other 404 is a real failure and is shown.
-        if (httpStatusOf(error) === 404 && page > 1) {
+        if (errors.httpStatus(error) === 404 && page > 1) {
           let previous: unknown;
           try {
             previous = await http.getJson(pageUrl(page - 1));

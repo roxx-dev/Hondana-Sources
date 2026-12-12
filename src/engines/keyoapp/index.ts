@@ -17,8 +17,8 @@ import {
   type PageInput,
   type Tag,
 } from "hondana";
-import { isHttpStatus, nonEmpty, removeOrdinalSuffixes, uniqueBy } from "../../lib/engines-a-util";
-import { parseRelativeWith, startOfToday, type RelativeStyle } from "../../lib/engines-a-dates";
+import { type RelativeStyle, parseRelativeWith, startOfToday } from "../../lib/dates";
+import { nonEmpty, removeOrdinalSuffixes, uniqueBy } from "../../lib/text";
 
 /**
  * Keyoapp: the catalogue is one page filtered client-side; images are uids on a CDN named in a script.
@@ -269,7 +269,7 @@ export default defineSource((ctx) => {
         try {
           body = await http.getText(url);
         } catch (e) {
-          if (isHttpStatus(e, 404)) continue;
+          if (errors.httpStatus(e) === 404) continue;
           throw e;
         }
         return parseList(body, url, filter);

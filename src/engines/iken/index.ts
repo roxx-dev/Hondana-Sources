@@ -18,16 +18,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf } from "../../lib/json";
-import {
-  balancedSlice,
-  errorKind,
-  formatNumber,
-  nonEmpty,
-  seriesChapterSlugs,
-  seriesSlugIn,
-  uniqueBy,
-  urlEncode,
-} from "../../lib/engines-a-util";
+import { errorKind } from "../../lib/errors";
+import { balancedSlice, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { seriesChapterSlugs, seriesSlugIn, urlEncode } from "../../lib/url";
 
 /**
  * Iken (Next.js reader): a JSON API for lists and chapters; pages from the API or the Next.js payload.

@@ -12,8 +12,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { parseF32, strOf } from "../lib/json";
-import { attrOpt, textOpt, toAbsoluteUrl, uniqueBy, urlEncode, queryText } from "../lib/sites3-util";
+import { strOf } from "../lib/json";
+import { attrOpt, textOpt } from "../lib/dom";
+import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED"];
@@ -31,8 +33,8 @@ function sortKey(order: SortOrder): string {
 }
 
 /** Drops the SEO sentence ending "The Summary is" that opens every synopsis. */
-function summary(t: string | null): string | null {
-  if (t === null) return null;
+function summary(t: string | undefined): string | null {
+  if (t === undefined) return null;
   const marker = "The Summary is";
   const at = t.indexOf(marker);
   if (at >= 0) {
@@ -63,7 +65,7 @@ export default defineSource((ctx) => {
   function listUrl(offset: number, order: SortOrder, filter: ListFilter): string {
     const query = [`page=${Math.floor(offset / PAGE_SIZE) + 1}`, `sort=${sortKey(order)}`];
     const q = queryText(filter);
-    if (q !== null) query.push(`q=${urlEncode(q)}`);
+    if (q !== undefined) query.push(`q=${urlEncode(q)}`);
     // One parameter per genre, all required.
     const byteSort = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
     const ids = filter.tags.map((t) => t.id).sort(byteSort);
@@ -95,9 +97,9 @@ export default defineSource((ctx) => {
       if (!a) continue;
       const href = attrOpt(a, "href");
       const title = textOpt(a);
-      if (href === null || title === null) continue;
+      if (href === undefined || title === undefined) continue;
       const stat = textOpt(card.first(".comic-card__stat--rating"));
-      const parsed = stat === null ? undefined : parseF32(stat.replace(/[^\p{N}.]/gu, ""));
+      const parsed = stat === undefined ? undefined : parseF32(stat.replace(/[^\p{N}.]/gu, ""));
       const img = card.first("img");
       const m: MangaInput = { url: href, title, publicUrl: toAbsoluteUrl(href, domain) };
       if (parsed !== undefined) m.rating = Math.fround(parsed / 5);
@@ -116,13 +118,13 @@ export default defineSource((ctx) => {
       const a = li.first("a[href*=/reader/]");
       if (!a) continue;
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       if (seen.has(href)) continue;
       seen.add(href);
       const name = textOpt(a.first(".chapter-title")) ?? textOpt(a) ?? "";
       const datetime = li.first("time");
-      const d = datetime ? attrOpt(datetime, "datetime") : null;
-      rows.push({ href, name, date: d === null ? 0 : parseDate(d) });
+      const d = datetime ? attrOpt(datetime, "datetime") : undefined;
+      rows.push({ href, name, date: d === undefined ? 0 : parseDate(d) });
     }
     return rows
       .reverse()
@@ -164,26 +166,26 @@ export default defineSource((ctx) => {
       const tags: Tag[] = uniqueBy(
         doc.select("div.categories a").flatMap((a) => {
           const name = textOpt(a);
-          return name === null ? [] : [{ id: name, title: name }];
+          return name === undefined ? [] : [{ id: name, title: name }];
         }),
         (t) => t.id,
       );
       let stateText = textOpt(doc.first("div.header-stats strong.ongoing, div.header-stats strong.completed"));
-      if (stateText === null) {
+      if (stateText === undefined) {
         const span = doc.select("div.header-stats span").find((s) => textOpt(s.first("small")) === "Status");
         stateText = textOpt(span?.first("strong"));
       }
       const authorRaw = textOpt(doc.first("div.author [itemprop=author]"));
-      const author = authorRaw !== null && authorRaw !== "Updating" ? authorRaw : null;
+      const author = authorRaw !== undefined && authorRaw !== "Updating" ? authorRaw : null;
       const altRaw = textOpt(doc.first("h2.alternative-title"));
-      const altJoined = altRaw === null ? "" : altRaw.split(", ").filter((p) => p !== "Updating").join(", ");
+      const altJoined = altRaw === undefined ? "" : altRaw.split(", ").filter((p) => p !== "Updating").join(", ");
       const cover = doc.first("figure.cover img")?.imageSrc();
 
       const result: MangaInput = {
         url: manga.url,
         title: textOpt(doc.first("h1.novel-title")) ?? manga.title,
         tags,
-        state: stateText === null ? null : text.stateFromLabel(stateText),
+        state: stateText === undefined ? null : text.stateFromLabel(stateText),
         author,
         chapters: chapterList,
         description: summary(textOpt(doc.first("p.description"))),

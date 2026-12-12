@@ -14,7 +14,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf } from "../../lib/json";
-import { chunked, formatNumber, nonEmpty, seriesSlugIn, uniqueBy, urlEncode } from "../../lib/engines-a-util";
+import { chunked, PAGE_FETCH_LIMIT } from "../../lib/async";
+import { formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { seriesSlugIn, urlEncode } from "../../lib/url";
 
 /**
  * EZmanhwa: one JSON API for everything.
@@ -28,7 +30,6 @@ import { chunked, formatNumber, nonEmpty, seriesSlugIn, uniqueBy, urlEncode } fr
 
 const PAGE_SIZE = 20;
 const CHAPTER_PAGE_SIZE = 100;
-const PAGE_FETCH_LIMIT = 4;
 const JSON_HEADERS = { Accept: "application/json, text/plain, */*" };
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
@@ -195,7 +196,7 @@ export default defineSource((ctx) => {
       const totalPages = Math.min(totalPagesRaw !== undefined && Number.isInteger(totalPagesRaw) ? totalPagesRaw : 1, 100);
       const urls: string[] = [];
       for (let p = 2; p <= totalPages; p++) urls.push(pageUrl(p));
-      for (const root of await chunked(urls, PAGE_FETCH_LIMIT, (u) => http.getJson(u, JSON_HEADERS))) {
+      for (const root of await chunked(urls.map((u) => () => http.getJson(u, JSON_HEADERS)), PAGE_FETCH_LIMIT)) {
         entries.push(...objects(get(root, "data")));
       }
       const chapters = chaptersFrom(slug, entries);

@@ -11,7 +11,10 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
-import { formatNumber, httpStatusOf, intOf, requirePages, stringsOf, toAbsoluteUrl, uniqueBy } from "../lib/sites-2-util";
+import { requirePages } from "../lib/chapters";
+import { intOf, strings } from "../lib/json";
+import { formatNumber, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl } from "../lib/url";
 
 /**
  * Flame Comics: Next.js data JSON. The whole catalogue is one response, so listing and filters
@@ -99,7 +102,7 @@ export default defineSource((ctx) => {
         const props = get(root, "pageProps");
         return isObject(props) ? props : {};
       } catch (e) {
-        if (httpStatusOf(e) === 404 && attempt === 0) continue;
+        if (errors.httpStatus(e) === 404 && attempt === 0) continue;
         throw e;
       }
     }
@@ -124,15 +127,15 @@ export default defineSource((ctx) => {
     const title = strOf(json, "title");
     if (title === undefined || title === "") return undefined;
     const url = `/series/${id}`;
-    const categories = stringsOf("categories" in json ? json.categories : json.tags) ?? [];
+    const categories = strings("categories" in json ? json.categories : json.tags) ?? [];
     const tags: Tag[] = uniqueBy(
       categories.map((c) => ({ id: c, title: c })),
       (t) => t.id,
     );
-    const people = [...(stringsOf(json.author) ?? []), ...(stringsOf(json.artist) ?? [])];
+    const people = [...(strings(json.author) ?? []), ...(strings(json.artist) ?? [])];
     const author = uniqueBy(people, (p) => p).join(", ");
     const cover = strOf(json, "cover");
-    const alt = stringsOf(json.altTitles)?.[0];
+    const alt = strings(json.altTitles)?.[0];
     const status = strOf(json, "status");
     const descRaw = strOf(json, "description");
     const description = descRaw === undefined ? "" : text.stripHtml(descRaw);
@@ -173,13 +176,13 @@ export default defineSource((ctx) => {
       const query = filter.query?.trim().toLowerCase();
       if (query !== undefined && query !== "") {
         items = items.filter((entry) => {
-          const titles = [...(strOf(entry, "title") === undefined ? [] : [strOf(entry, "title")!]), ...(stringsOf(entry.altTitles) ?? [])];
+          const titles = [...(strOf(entry, "title") === undefined ? [] : [strOf(entry, "title")!]), ...(strings(entry.altTitles) ?? [])];
           return titles.some((t) => t.toLowerCase().includes(query));
         });
       }
       if (filter.tags.length > 0 || filter.tagsExclude.length > 0) {
         items = items.filter((entry) => {
-          const have = new Set(stringsOf(entry.categories) ?? []);
+          const have = new Set(strings(entry.categories) ?? []);
           return filter.tags.every((t) => have.has(t.id)) && !filter.tagsExclude.some((t) => have.has(t.id));
         });
       }
@@ -197,7 +200,7 @@ export default defineSource((ctx) => {
       const author = filter.author?.trim().toLowerCase();
       if (author !== undefined && author !== "") {
         items = items.filter((entry) =>
-          [...(stringsOf(entry.author) ?? []), ...(stringsOf(entry.artist) ?? [])].some((p) => p.toLowerCase().includes(author)),
+          [...(strings(entry.author) ?? []), ...(strings(entry.artist) ?? [])].some((p) => p.toLowerCase().includes(author)),
         );
       }
       if (filter.states.length > 0) {
@@ -282,7 +285,7 @@ export default defineSource((ctx) => {
     async getFilterOptions() {
       const props = await catalogue();
       const names = new Set<string>();
-      for (const s of objects(props.series)) for (const c of stringsOf(s.categories) ?? []) names.add(c);
+      for (const s of objects(props.series)) for (const c of strings(s.categories) ?? []) names.add(c);
       const sorted = [...names].sort(cmp);
       return { availableTags: sorted.map((n) => ({ id: n, title: n })), availableStates: STATES, availableContentTypes: TYPES };
     },

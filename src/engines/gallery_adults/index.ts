@@ -1,5 +1,5 @@
 import { defineSource } from "hondana";
-import { DEFAULT_GALLERY_CONFIG, galleryAdults, type GalleryConfig } from "../../lib/engines-b-gallery";
+import { DEFAULT_GALLERY_CONFIG, type GalleryConfig, galleryAdults } from "../../lib/gallery";
 
 /**
  * GalleryAdults engine: galleries where each one is a single chapter with numbered page URLs.

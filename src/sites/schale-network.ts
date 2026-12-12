@@ -12,21 +12,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import {
-  arrOf,
-  asInt,
-  capitalized,
-  cmpStr,
-  hostOf,
-  httpStatusOf,
-  intOf,
-  noImages,
-  prop,
-  toAbsoluteUrl,
-  trimSpaces,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites-4-util";
+import { noImages } from "../lib/chapters";
+import { arrOf, get, intOf } from "../lib/json";
+import { capitalized, cmpStr, trimSpaces, uniqueBy } from "../lib/text";
+import { hostOf, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * SchaleNetwork (niyaniya.moe): a JSON API. Reading needs the site's `crt` token, issued after a check
@@ -72,23 +61,23 @@ export default defineSource((ctx) => {
     const domain = ctx.domain();
     const response = await http.post(`${API}/books/detail/${galleryUrl}?crt=${urlEncode(token)}`, "", headers());
     const detail = response.json();
-    const qualities = prop(detail, "data");
+    const qualities = get(detail, "data");
     const usable = (q: string) => {
-      const entry = prop(qualities, q);
-      return asInt(prop(entry, "id")) !== undefined && typeof prop(entry, "key") === "string";
+      const entry = get(qualities, q);
+      return intOf(get(entry, "id")) !== undefined && typeof get(entry, "key") === "string";
     };
     const quality = ["1280", "1600", "980", "780", "0"].find(usable);
     if (quality === undefined) throw noImages(galleryUrl, domain);
-    const selected = prop(qualities, quality);
+    const selected = get(qualities, quality);
     const id = intOf(selected, "id") ?? 0;
-    const key = (prop(selected, "key") as string | undefined) ?? "";
+    const key = (get(selected, "key") as string | undefined) ?? "";
     const info = await getJson(`${API}/books/data/${galleryUrl}/${id}/${key}/${quality}?crt=${urlEncode(token)}`);
-    const base = prop(info, "base");
+    const base = get(info, "base");
     if (typeof base !== "string") throw noImages(galleryUrl, domain);
     const imageHost = hostOf(base);
     if (imageHost !== "") signals.imageHeaders(imageHost, { Origin: `https://${ctx.domain()}` });
     const pages = arrOf(info, "entries")
-      .map((e) => prop(e, "path"))
+      .map((e) => get(e, "path"))
       .filter((p): p is string => typeof p === "string")
       .map((path) => ({ url: `${base}${path}` }));
     if (pages.length === 0) throw noImages(galleryUrl, domain);
@@ -156,11 +145,11 @@ export default defineSource((ctx) => {
       const out: MangaInput[] = [];
       for (const entry of arrOf(root, "entries")) {
         const id = intOf(entry, "id");
-        const key = prop(entry, "key");
-        const title = prop(entry, "title");
+        const key = get(entry, "key");
+        const title = get(entry, "title");
         if (id === undefined || typeof key !== "string" || typeof title !== "string" || title === "") continue;
         const path = `${id}/${key}`;
-        const thumb = prop(prop(entry, "thumbnail"), "path");
+        const thumb = get(get(entry, "thumbnail"), "path");
         out.push({
           url: path,
           title,
@@ -179,7 +168,7 @@ export default defineSource((ctx) => {
       const names: string[] = [];
       if (Array.isArray(root)) {
         for (const t of root) {
-          const name = prop(t, "name");
+          const name = get(t, "name");
           if (typeof name === "string") names.push(name);
         }
       }
@@ -195,7 +184,7 @@ export default defineSource((ctx) => {
         const out: string[] = [];
         for (const t of tags) {
           const ns = intOf(t, "namespace") ?? 0;
-          const name = prop(t, "name");
+          const name = get(t, "name");
           if (ns === namespace && typeof name === "string") out.push(name);
         }
         return out;
@@ -206,17 +195,17 @@ export default defineSource((ctx) => {
       const genre: Tag[] = [];
       for (const t of tags) {
         const ns = intOf(t, "namespace") ?? 0;
-        const name = prop(t, "name");
+        const name = get(t, "name");
         if (typeof name !== "string") continue;
         if ([0, 3, 8, 9, 10, 12].includes(ns)) genre.push({ id: name, title: capitalized(name) });
       }
-      const thumbnails = prop(root, "thumbnails");
-      const thumbBase = prop(thumbnails, "base");
-      const thumbMain = prop(prop(thumbnails, "main"), "path");
+      const thumbnails = get(root, "thumbnails");
+      const thumbBase = get(thumbnails, "base");
+      const thumbMain = get(get(thumbnails, "main"), "path");
       const cover = typeof thumbBase === "string" && typeof thumbMain === "string" ? `${thumbBase}${thumbMain}` : null;
       const pageCount = arrOf(thumbnails, "entries").length;
-      const updated = prop(root, "updated_at");
-      const created = prop(root, "created_at");
+      const updated = get(root, "updated_at");
+      const created = get(root, "created_at");
       const millis = typeof updated === "number" ? updated : typeof created === "number" ? created : null;
       const chapter: ChapterInput = {
         url: `${CHAPTER_PREFIX}${manga.url}`,
@@ -225,7 +214,7 @@ export default defineSource((ctx) => {
         uploadDate: millis === null ? 0 : Math.trunc(millis),
       };
       const parodies = names(3);
-      const rootTitle = prop(root, "title");
+      const rootTitle = get(root, "title");
       const out: MangaInput = {
         url: manga.url,
         title: typeof rootTitle === "string" && rootTitle.trim() !== "" ? rootTitle.trim() : manga.title,
@@ -247,7 +236,7 @@ export default defineSource((ctx) => {
       try {
         return await pagesWith(galleryUrl, token);
       } catch (e) {
-        const status = httpStatusOf(e);
+        const status = errors.httpStatus(e);
         if (status !== 401 && status !== 403) throw e;
         const fresh = await accessToken(galleryUrl, token);
         return await pagesWith(galleryUrl, fresh);

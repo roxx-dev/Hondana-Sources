@@ -1,6 +1,7 @@
 import { dates, defineSource, text, type ChapterInput, type Document, type Element, type MangaInput, type Tag } from "hondana";
-import { parseF32 } from "../lib/json";
-import { fetchDoc, linkTag, queryText, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites5-util";
+import { fetchDoc, linkTag, textOpt } from "../lib/dom";
+import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** MangaFreak (mangafreak.me). */
 const PAGE_SIZE = 20;
@@ -19,11 +20,6 @@ function fullCover(url: string): string {
 function chapterNumber(url: string): number | undefined {
   const parts = url.split("_");
   return parseF32(parts[parts.length - 1] ?? "");
-}
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
 }
 
 export default defineSource((ctx) => {

@@ -1,4 +1,4 @@
-/** Relative dates ("3 days ago", "a day ago", "5 h") the way the engines of this group read them. */
+/** Relative-date reading with per-site unit styles ("3 days ago", "a day ago", "5 h"), and RFC 2822 dates. */
 
 export type Unit = "second" | "minute" | "hour" | "day" | "week" | "month" | "year";
 
@@ -73,27 +73,27 @@ export function parseRelativeWith(input: string, style: RelativeStyle): number |
   return unit === undefined ? undefined : ago(unit, n);
 }
 
-/** Plain English with abbreviations ("2 hrs", "1 wk"), largest unit first. */
-export const ENGLISH: RelativeStyle = {
-  units: [
-    ["year", "year"],
-    ["yr", "year"],
-    ["mth", "month"],
-    ["month", "month"],
-    ["week", "week"],
-    ["wk", "week"],
-    ["day", "day"],
-    ["hour", "hour"],
-    ["hr", "hour"],
-    ["min", "minute"],
-    ["sec", "second"],
-  ],
-  shortSuffixes: false,
-  number: "digits",
-};
-
-/** Plain-English "3 days ago" / "2 hrs ago"; 0 without "ago", a number or a known unit. */
-export function parseRelativeEnglish(text: string | null | undefined): number {
-  if (text === null || text === undefined || !text.toLowerCase().includes("ago")) return 0;
-  return parseRelativeWith(text, ENGLISH) ?? 0;
+/** RFC 2822 date ("Tue, 05 Mar 2024 10:00:00 GMT"); undefined when it doesn't parse. */
+export function parseRfc2822(input: string): number | undefined {
+  const m = /^(?:[A-Za-z]{3},\s*)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{2,4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([A-Za-z]+|[+-]\d{4})?$/.exec(
+    input.trim(),
+  );
+  if (!m) return undefined;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const month = months.indexOf((m[2] as string).toLowerCase());
+  if (month < 0) return undefined;
+  let year = Number(m[3]);
+  if ((m[3] as string).length === 2) year += year < 50 ? 2000 : 1900;
+  else if ((m[3] as string).length === 3) year += 1900;
+  const zone = m[7] ?? "GMT";
+  const named: Record<string, number> = { GMT: 0, UT: 0, UTC: 0, Z: 0, EST: -300, EDT: -240, CST: -360, CDT: -300, MST: -420, MDT: -360, PST: -480, PDT: -420 };
+  let offset: number;
+  if (/^[+-]\d{4}$/.test(zone)) {
+    offset = (zone.startsWith("-") ? -1 : 1) * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(3, 5)));
+  } else {
+    const o = named[zone.toUpperCase()];
+    offset = o === undefined ? 0 : o;
+  }
+  const ms = Date.UTC(year, month, Number(m[1]), Number(m[4]), Number(m[5]), Number(m[6] ?? "0"));
+  return ms - offset * 60000;
 }

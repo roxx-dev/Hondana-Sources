@@ -13,7 +13,9 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { attrOpt, queryText, textOpt, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites3-util";
+import { attrOpt, textOpt } from "../lib/dom";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** The filtered listing's page size (unfiltered pages hold 54). */
 const PAGE_SIZE = 20;
@@ -81,7 +83,7 @@ export default defineSource((ctx) => {
       const a = titleLink ?? item.first("div.wrap_img a");
       if (!a) continue;
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       const title = textOpt(titleLink) ?? a.attr("title");
       if (title === "") continue;
       out.push({
@@ -99,7 +101,7 @@ export default defineSource((ctx) => {
     const book = doc.first("#single_book");
     if (!book) return null;
     const title = textOpt(book.first("h1.heading"));
-    if (title === null) return null;
+    if (title === undefined) return null;
     const href = doc.meta("og:url") ?? location;
     return {
       ...manga(href, title, ctx.domain()),
@@ -129,7 +131,7 @@ export default defineSource((ctx) => {
       // Search goes by title or by author, never with the catalogue filters.
       const q = queryText(filter);
       const authorTrim = filter.author?.trim();
-      const search: [string, string] | null = q !== null ? [q, "book_name"] : authorTrim ? [authorTrim, "author"] : null;
+      const search: [string, string] | null = q !== undefined ? [q, "book_name"] : authorTrim ? [authorTrim, "author"] : null;
       if (search !== null) {
         // Single-page; page 2 repeats it.
         if (page !== 1) return [];
@@ -179,13 +181,13 @@ export default defineSource((ctx) => {
         const a = row.first("div.chapter a");
         if (!a) return;
         const href = attrOpt(a, "href");
-        if (href === null) return;
+        if (href === undefined) return;
         const when = textOpt(row.first("div.update_time"));
         chapters.push({
           url: href,
           name: textOpt(a) ?? `Chapter ${i + 1}`,
           number: i + 1,
-          uploadDate: when === null ? 0 : dates.parse("MMM-dd-yyyy", when),
+          uploadDate: when === undefined ? 0 : dates.parse("MMM-dd-yyyy", when),
         });
       });
 
@@ -199,13 +201,13 @@ export default defineSource((ctx) => {
       };
       // Fields left out keep the list values.
       const alt = textOpt(b("div.alt_name"));
-      if (alt !== null) result.altTitle = alt;
+      if (alt !== undefined) result.altTitle = alt;
       const cover = b("div.cover img")?.absUrl("src");
       if (cover) result.coverUrl = cover;
       const state = stateOf(b("div.value.status"));
       if (state !== null) result.state = state;
       const author = textOpt(b("a.author"));
-      if (author !== null) result.author = author;
+      if (author !== undefined) result.author = author;
       return result;
     },
 
@@ -225,8 +227,8 @@ export default defineSource((ctx) => {
       const tags: Tag[] = [];
       for (const item of doc.select("div.genres div.item")) {
         const input = item.first("input[name=include_genre_chk]");
-        const key = input ? attrOpt(input, "value") : null;
-        if (key === null || seen.has(key)) continue;
+        const key = input ? attrOpt(input, "value") : undefined;
+        if (key === undefined || seen.has(key)) continue;
         seen.add(key);
         const name = textOpt(item.first("span.name")) ?? key.split("-").join(" ");
         tags.push({ id: key, title: text.titleCase(name) });

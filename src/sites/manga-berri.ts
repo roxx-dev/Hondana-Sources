@@ -1,23 +1,12 @@
 import { dates, defineSource, text, type Element, type MangaInput, type Tag } from "hondana";
-import {
-  chaptersOldestFirst,
-  fetchDoc,
-  pathIfAbsolute,
-  queryText,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-  type ChapterRow,
-} from "../lib/sites5-util";
+import { type ChapterRow, chaptersOldestFirst } from "../lib/chapters";
+import { fetchDoc, textOpt } from "../lib/dom";
+import { queryText, uniqueBy } from "../lib/text";
+import { pathIfAbsolute, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** MangaBerri: a small server-rendered catalogue; `/browse` takes the site's own filter form. */
 const PAGE_SIZE = 24;
 const STATES: ("ONGOING" | "FINISHED" | "ABANDONED")[] = ["ONGOING", "FINISHED", "ABANDONED"];
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
-}
 
 export default defineSource((ctx) => {
   return {

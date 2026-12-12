@@ -1,14 +1,9 @@
 import { defineSource, errors, text, type MangaInput, type SortOrder, type Tag } from "hondana";
-import {
-  fetchDoc,
-  httpStatusOf,
-  parseJsonBytes,
-  queryText,
-  strictBase64Decode,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { strictBase64Decode } from "../lib/codec";
+import { fetchDoc } from "../lib/dom";
+import { parseJsonBytes } from "../lib/json";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 import { get, isObject, strOf } from "../lib/json";
 
 /**
@@ -101,7 +96,7 @@ export default defineSource((ctx) => {
         doc = await fetchDoc(url);
       } catch (e) {
         // Past the last page.
-        if (httpStatusOf(e) === 404 && page > 1) return [];
+        if (errors.httpStatus(e) === 404 && page > 1) return [];
         throw e;
       }
       const out: MangaInput[] = [];

@@ -13,16 +13,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, parseF32, parseInt32, strOf, type JsonObject } from "../lib/json";
-import {
-  PAGE_FETCH_LIMIT,
-  formatNumber,
-  joinChunked,
-  queryItemEncode,
-  settleAll,
-  uniqueBy,
-  unwrap,
-} from "../lib/sites1-util";
+import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
+import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
+import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
+import { queryItemEncode } from "../lib/url";
 
 /**
  * MangaDex: the public API (api.mangadex.org), English chapters only.
@@ -289,7 +283,7 @@ export default defineSource((ctx) => {
     if (step > 0 && step < total) {
       const urls: string[] = [];
       for (let k = 1; k < 50 && k * step < total; k++) urls.push(feedUrl(k * step));
-      const results = await joinChunked(
+      const results = await settleChunked(
         urls.map((u) => () => http.getJson(u, API_HEADERS)),
         PAGE_FETCH_LIMIT,
       );

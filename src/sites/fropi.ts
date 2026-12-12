@@ -1,18 +1,21 @@
 import {
+  type ChapterInput,
+  type ContentType,
+  dates,
   defineSource,
   errors,
   http,
-  text,
-  type ChapterInput,
-  type ContentType,
   type ListFilter,
   type MangaInput,
   type MangaState,
   type SortOrder,
   type Tag,
+  text,
 } from "hondana";
 import { get, isObject, numOf, strOf } from "../lib/json";
-import { formatNumber, intOf, iso8601, objects, strings, uniqueBy, urlEncode, queryText } from "../lib/sites3-util";
+import { intOf, objects, strings } from "../lib/json";
+import { formatNumber, queryText, uniqueBy } from "../lib/text";
+import { urlEncode } from "../lib/url";
 
 const PAGE_SIZE = 24;
 const CHAPTER_BATCH = 100;
@@ -30,7 +33,7 @@ function cursorParam(cursor: string | null): string {
 function listBase(order: SortOrder, filter: ListFilter): string {
   let base = `/series?limit=${PAGE_SIZE}`;
   const q = queryText(filter);
-  if (q !== null) base += `&q=${urlEncode(q)}`;
+  if (q !== undefined) base += `&q=${urlEncode(q)}`;
   switch (order) {
     case "NEWEST": base += "&sort=latest"; break;
     case "NEWEST_ASC": base += "&sort=latest&dir=asc"; break;
@@ -125,7 +128,7 @@ export default defineSource((ctx) => {
         number,
         volume: intOf(row, "season") ?? 0,
         scanlator: translator ? translator : null,
-        uploadDate: published === undefined ? 0 : iso8601(published, true),
+        uploadDate: published === undefined ? 0 : dates.parseIsoStrict(published, true),
       });
     }
     chapters.sort((a, b) => (a.volume ?? 0) - (b.volume ?? 0) || (a.number ?? 0) - (b.number ?? 0));

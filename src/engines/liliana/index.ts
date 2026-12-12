@@ -14,7 +14,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, strOf } from "../../lib/json";
-import { attrOpt, parseF64, tag, textOpt, toAbsoluteUrl, trimSpaces, uniqueBy, urlEncode } from "../../lib/engines-b-util";
+import { attrOpt, tag, textOpt } from "../../lib/dom";
+import { parseF64, trimSpaces, uniqueBy } from "../../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 24;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "ABANDONED", "PAUSED"];

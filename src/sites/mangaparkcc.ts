@@ -12,7 +12,10 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, strOf } from "../lib/json";
-import { attrOpt, queryText, strings, textOpt, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites3-util";
+import { attrOpt, textOpt } from "../lib/dom";
+import { strings } from "../lib/json";
+import { queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 const PAGE_SIZE = 30;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED"];
@@ -64,7 +67,7 @@ export default defineSource((ctx) => {
     const out: MangaInput[] = [];
     for (const a of doc.select("a[href^='/manga/']")) {
       const href = attrOpt(a, "href");
-      if (href === null) continue;
+      if (href === undefined) continue;
       if (seen.has(href)) continue;
       seen.add(href);
       const img = a.first("img");
@@ -131,7 +134,7 @@ export default defineSource((ctx) => {
       const chapters: ChapterInput[] = [];
       rows.forEach((a, i) => {
         const href = attrOpt(a, "href");
-        if (href === null) return;
+        if (href === undefined) return;
         if (!href.includes("/en/") || seen.has(href)) return;
         seen.add(href);
         const spans = a.select("span");
@@ -162,7 +165,7 @@ export default defineSource((ctx) => {
       };
       // Fields left out keep the list values.
       const alt = textOpt(doc.first(".alt-titles-list .alt-titles-name"));
-      if (alt !== null) result.altTitle = alt;
+      if (alt !== undefined) result.altTitle = alt;
       const cover = bookStr("image") ?? doc.meta("og:image");
       if (cover) result.coverUrl = cover;
       if (authorName !== undefined) result.author = authorName;

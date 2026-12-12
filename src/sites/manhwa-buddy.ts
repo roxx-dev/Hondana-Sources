@@ -1,6 +1,7 @@
 import { defineSource, text, type ChapterInput, type Document, type Element, type MangaInput, type Tag } from "hondana";
-import { parseF32 } from "../lib/json";
-import { fetchDoc, queryText, toAbsoluteUrl, uniqueBy, urlEncode } from "../lib/sites5-util";
+import { fetchDoc, textOpt } from "../lib/dom";
+import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** manhwabuddy.com: mixes ordinary and 18+ manhwa unlabelled, so every title is marked NSFW. */
 const PAGE_SIZE = 24;
@@ -11,11 +12,6 @@ function genreKey(href: string): string | undefined {
   if (rest === undefined) return undefined;
   const key = rest.split("/")[0] ?? "";
   return key === "" ? undefined : key;
-}
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
 }
 
 export default defineSource((ctx) => {

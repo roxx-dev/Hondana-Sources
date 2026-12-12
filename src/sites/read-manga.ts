@@ -1,22 +1,17 @@
 import {
-  defineSource,
-  errors,
-  text,
   type ChapterInput,
+  dates,
+  defineSource,
   type Element,
+  errors,
   type MangaInput,
   type PageInput,
   type Tag,
+  text,
 } from "hondana";
-import { parseF32 } from "../lib/json";
-import {
-  fetchDoc,
-  parseRelativeEnglish,
-  queryText,
-  toAbsoluteUrl,
-  uniqueBy,
-  urlEncode,
-} from "../lib/sites5-util";
+import { fetchDoc, textOpt } from "../lib/dom";
+import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
  * readmanga.cc. Search uses the browse form's `title=`; `/search?q=` is fuzzy.
@@ -46,11 +41,6 @@ function stripBoilerplate(t: string | undefined): string | undefined {
   if (i < 0) return t;
   const rest = t.slice(i + 2);
   return rest === "" ? undefined : rest;
-}
-
-function textOpt(e: Element | null | undefined): string | undefined {
-  const t = e?.text();
-  return t ? t : undefined;
 }
 
 export default defineSource((ctx) => {
@@ -129,7 +119,7 @@ export default defineSource((ctx) => {
           url: href,
           name: textOpt(a.first("h5")) ?? `Chapter ${dataChapter}`,
           number: parseF32(dataChapter) ?? text.chapterNumberInUrl(href),
-          uploadDate: parseRelativeEnglish(date),
+          uploadDate: dates.parseRelativeEnglish(date),
         });
       }
       chapters.reverse();

@@ -15,7 +15,9 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf } from "../../lib/json";
-import { intOf, objects, queryText, trimSpaces, uniqueBy, urlEncode } from "../../lib/sites3-util";
+import { intOf, objects } from "../../lib/json";
+import { queryText, trimSpaces, uniqueBy } from "../../lib/text";
+import { urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 24;
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
