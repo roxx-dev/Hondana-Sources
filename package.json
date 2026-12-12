@@ -7,7 +7,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
-    "publish-index": "sh scripts/publish.sh"
+    "publish-index": "sh scripts/publish.sh",
+    "record": "node scripts/fixtures.mjs record",
+    "test": "node scripts/fixtures.mjs test"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
