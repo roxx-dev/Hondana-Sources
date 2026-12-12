@@ -1,5 +1,5 @@
 /**
- * Hondana source API, level 1: the host module `"hondana"` that source scripts import.
+ * Source API, level 1: the host module `"hondana"` that source scripts import.
  *
  * Each script is bundled into one ES2020 module whose default export is a `SourceFactory`.
  *

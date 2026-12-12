@@ -1,11 +1,18 @@
 # Hondana-Sources
 
-Manga source scripts in TypeScript. Each script is bundled into one ES2020 module, listed in a
-signed source index (`index.json` + `index.json.sig`) and published on GitHub Pages, where apps built
-on the Hondana runtime download it and run the scripts against the host module `"hondana"`.
+Manga source scripts in TypeScript. Each script is bundled into one ES2020 module and listed in a
+signed source index (`index.json` + `index.json.sig`) published on GitHub Pages.
 
-The API scripts are written against is `types/hondana.d.ts` (source API level 1); it is the whole
-contract, so replace it when the runtime's API level changes.
+## Hondana
+
+These scripts run inside [Hondana](https://github.com/roxx-dev/Hondana), a Rust manga-source
+runtime that apps embed. Hondana downloads the index, checks its ed25519 signature against the keys
+it trusts and each script's sha256, then runs every script in its own QuickJS context. Scripts get
+everything from the host module `"hondana"`: HTTP with the app's cookies and browser checks, a
+native HTML parser, text and date helpers, crypto, and signals to the host (image headers, image
+fallbacks, cookies). Its types are in `types/hondana.d.ts` (source API level 1), the whole contract
+between a script and the runtime; replace the file when the API level changes. Hondana's `hondana`
+CLI signs and verifies indexes and runs a source end to end (`hondana check`).
 
 ```
 types/hondana.d.ts            the "hondana" host module: records, http, html, text, dates, crypto…
@@ -65,8 +72,8 @@ npm run publish-index
 
 It typechecks, builds, signs with the local key (`~/.config/hondana/index-signing.key`, which never
 leaves this machine), verifies, and pushes exactly `dist/` to `gh-pages`. Pages updates within a
-minute or two; apps pick the new index up at their next refresh. Signing and checking use the
-`hondana` CLI, taken from `$HONDANA` or `PATH`.
+minute or two; apps pick the new index up at their next refresh. The CLI comes from `$HONDANA`,
+else `hondana` on `PATH`.
 
 ## Testing a script
 

@@ -10,7 +10,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-# The hondana CLI signs and checks the index: $HONDANA, else the one on PATH.
+# The CLI that signs and checks the index: $HONDANA, else `hondana` on PATH.
 hondana=${HONDANA:-hondana}
 if ! command -v "$hondana" >/dev/null 2>&1; then
   echo "publish: no hondana CLI (put it on PATH or set HONDANA)" >&2
