@@ -40,7 +40,6 @@ declare module "hondana" {
     title: string;
   }
 
-  /** What a script returns for a title. Only `url` and `title` are required. */
   /**
    * Overrides the id the runtime derives from `url`: a string is hashed (`generate_uid(key)`), a
    * number is used as the id itself (a non-negative safe integer, e.g. a site's numeric id).
@@ -48,6 +47,7 @@ declare module "hondana" {
    */
   export type IdKey = string | number;
 
+  /** What a script returns for a title. Only `url` and `title` are required. */
   export interface MangaInput {
     /** Default: derived from `url`. */
     id?: IdKey;
@@ -402,11 +402,6 @@ declare module "hondana" {
     error(message: string): void;
   };
 
-  /**
-   * Run a site's own script (packed/obfuscated JS) in a fresh, isolated context with no host API,
-   * and return its completion value converted to JSON. `prelude` is evaluated first (e.g. stubs for
-   * `window`/`document`). Throws on timeout (default 2000 ms) or error.
-   */
   /** Pages packed in a remote ZIP archive, read with ranged requests and unpacked into the host's cache. */
   export const archive: {
     /** The archive's images in natural name order, as pages whose URLs `zipPageFile` understands. */
@@ -419,6 +414,11 @@ declare module "hondana" {
   };
 
   export const sandbox: {
+    /**
+     * Run a site's own script (packed/obfuscated JS) in a fresh, isolated context with no host API,
+     * and return its completion value converted to JSON. `prelude` is evaluated first (e.g. stubs for
+     * `window`/`document`). Throws on timeout (default 2000 ms) or error.
+     */
     evaluate(code: string, options?: { prelude?: string; timeoutMs?: number }): unknown;
   };
 }

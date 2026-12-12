@@ -26,7 +26,6 @@ import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
  */
 const PAGE_SIZE = 24;
 const CHAPTER_BATCH = 200;
-/** How many chapter batches to request at once. */
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED", "ABANDONED", "UPCOMING"];
 /** `COMICS` is the site's OEL (original English-language) type. */
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA", "COMICS"];

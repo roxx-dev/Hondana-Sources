@@ -1,4 +1,4 @@
-# Manga sources
+# Hondana-Sources
 
 TypeScript scripts that read manga sites, plus the signed index that lists them. The repository
 holds 66 scripts for 129 sources: 18 shared engines, each serving several sites, and 48 scripts
