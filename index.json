@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "generated": "2026-12-12T12:10:20Z",
+  "minApiLevel": 1,
+  "scripts": {
+    "engines/guya.js": {
+      "sha256": "74eb571589876aec7746c70363d9be154c73ec677321c48d39c78bae1d00619b",
+      "apiLevel": 1
+    }
+  },
+  "sources": [
+    {
+      "id": "guya-cubari",
+      "title": "Guya (Cubari)",
+      "domain": "guya.cubari.moe",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "guya",
+      "kind": "Guya API",
+      "script": "engines/guya.js"
+    },
+    {
+      "id": "hachirumi",
+      "title": "Hachirumi",
+      "domain": "hachirumi.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "guya",
+      "kind": "Guya API",
+      "script": "engines/guya.js"
+    },
+    {
+      "id": "danke-furs-lesen",
+      "title": "Danke Fürs Lesen",
+      "domain": "danke.moe",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "guya",
+      "kind": "Guya API",
+      "script": "engines/guya.js"
+    }
+  ]
+}
