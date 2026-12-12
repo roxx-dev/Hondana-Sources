@@ -15,7 +15,7 @@ import {
 } from "hondana";
 import { PAGE_FETCH_LIMIT, settleChunked, unwrap } from "../lib/async";
 import { parseRfc2822 } from "../lib/dates";
-import { parseF32, parseF64, uniqueBy } from "../lib/text";
+import { cmp, parseF32, parseF64, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 import { textOpt } from "../lib/dom";
 
@@ -436,7 +436,7 @@ export default defineSource((ctx) => {
       const kept = pairs.filter(([slug]) => !TYPE_SLUGS.includes(slug) && !ADULT_RATINGS.includes(slug));
       const tags: Tag[] = uniqueBy(kept, (p) => p[0]).map(([slug, name]) => ({ id: slug, title: name }));
       const key = (t: Tag) => t.title.toLowerCase();
-      tags.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+      tags.sort((a, b) => cmp(key(a), key(b)));
       return {
         availableTags: tags,
         availableLocales: LOCALES,

@@ -113,10 +113,9 @@ export default defineSource((ctx) => {
 
   function parseDetails(source: string, base: string, manga: Manga): MangaInput {
     const doc = html.parse(source, base);
+    const rows = doc.select("div.row.py-1");
     const row = (label: string) => {
-      const r = doc
-        .select("div.row.py-1")
-        .find((r) => (textOpt(r.first("div.strong")) ?? "").startsWith(label));
+      const r = rows.find((r) => (textOpt(r.first("div.strong")) ?? "").startsWith(label));
       return r?.first("div.col-8") ?? null;
     };
     const tags = linkTags(row("Genre")?.select("a[href^=/genre/]") ?? []);

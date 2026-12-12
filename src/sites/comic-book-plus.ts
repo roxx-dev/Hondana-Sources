@@ -11,7 +11,7 @@ import {
   type Tag,
 } from "hondana";
 import { PAGE_FETCH_LIMIT, chunked, joinAll } from "../lib/async";
-import { nonEmpty, parseF32, uniqueBy } from "../lib/text";
+import { cmp, nonEmpty, parseF32, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 
@@ -193,12 +193,7 @@ export default defineSource((ctx) => {
     const tasks: (() => Promise<[MangaInput[], number]>)[] = [];
     for (let n = 1; n <= Math.min(last, 100); n++) tasks.push(() => categoryPage(pageUrl(n)));
     for (const [found] of await chunked(tasks, PAGE_FETCH_LIMIT)) all.push(...found);
-    const seen = new Set<string>();
-    const unique = all.filter((m) => {
-      if (seen.has(m.url)) return false;
-      seen.add(m.url);
-      return true;
-    });
+    const unique = uniqueBy(all, (m) => m.url);
     if (unique.length > 0) indexCache.set(slug, unique);
     return unique;
   }
@@ -264,7 +259,7 @@ export default defineSource((ctx) => {
       if (query !== "") result = result.filter((m) => m.title.toLowerCase().includes(query));
       // Case-insensitive title order.
       const keyed = result.map((m) => ({ key: m.title.toLowerCase(), m }));
-      keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      keyed.sort((a, b) => cmp(a.key, b.key));
       const sorted = keyed.map((k) => k.m);
       if (offset >= sorted.length) return [];
       return sorted.slice(offset, Math.min(offset + PAGE_SIZE, sorted.length));

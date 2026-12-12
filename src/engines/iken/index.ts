@@ -18,7 +18,7 @@ import {
 } from "hondana";
 import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
 import { errorKind } from "../../lib/errors";
-import { balancedSlice, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { balancedSlice, cmp, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
 import { seriesChapterSlugs, seriesSlugIn, urlEncode } from "../../lib/url";
 import { fetchDoc } from "../../lib/dom";
 
@@ -278,7 +278,7 @@ export default defineSource((ctx) => {
       unique.sort((a, b) => {
         const x = a.title.toLowerCase();
         const y = b.title.toLowerCase();
-        return x < y ? -1 : x > y ? 1 : 0;
+        return cmp(x, y);
       });
       return { availableTags: unique, availableStates: STATES, availableContentTypes: TYPES };
     },

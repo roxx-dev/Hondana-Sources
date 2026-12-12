@@ -13,7 +13,7 @@ import {
 } from "hondana";
 import { noImages } from "../lib/chapters";
 import { attrOpt, fetchDoc, linkTags, ownTextOpt, textOpt } from "../lib/dom";
-import { cmpStr, parseF32, queryText, uniqueBy } from "../lib/text";
+import { cmp, parseF32, queryText, uniqueBy } from "../lib/text";
 import { linkParts, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -174,7 +174,7 @@ export default defineSource((ctx) => {
           return { url: path, name: `Chapter ${segment}`, number: parseF32(segment) ?? index + 1 };
         });
 
-      const authors = [...new Set([field("author"), field("artist")].filter((x): x is string => x !== null))].sort(cmpStr);
+      const authors = [...new Set([field("author"), field("artist")].filter((x): x is string => x !== null))].sort(cmp);
       const out: MangaInput = {
         url: manga.url,
         title: textOpt(info?.first("h5.widget-heading")) ?? manga.title,
@@ -223,7 +223,7 @@ export default defineSource((ctx) => {
         if (name === undefined) continue;
         tags.push({ id: key, title: name });
       }
-      tags.sort((a, b) => cmpStr(a.title, b.title));
+      tags.sort((a, b) => cmp(a.title, b.title));
       return { availableTags: tags };
     },
   };

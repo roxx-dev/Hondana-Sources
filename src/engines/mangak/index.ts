@@ -15,7 +15,7 @@ import {
   type Tag,
 } from "hondana";
 import { get, intOf, isObject, numOf, objects } from "../../lib/json";
-import { queryText, trimSpaces, uniqueBy } from "../../lib/text";
+import { cmp, queryText, trimSpaces, uniqueBy } from "../../lib/text";
 import { urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 24;
@@ -32,8 +32,6 @@ function nonEmptyIn(row: unknown, key: string): string | undefined {
 function cleanSummary(s: string): string {
   return (s.split("\n---")[0] ?? s).trim();
 }
-
-const byteSort = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * The Next.js platform behind MangaK and ToonTop (data in `__NEXT_DATA__`). A title page has only
@@ -161,9 +159,9 @@ export default defineSource((ctx) => {
         default: sort = "latest";
       }
       if (sort !== null) query.push(`sort=${sort}`);
-      if (filter.tags.length > 0) query.push(`genres=${urlEncode(filter.tags.map((t) => t.id).sort(byteSort).join(","))}`);
+      if (filter.tags.length > 0) query.push(`genres=${urlEncode(filter.tags.map((t) => t.id).sort(cmp).join(","))}`);
       if (filter.tagsExclude.length > 0) {
-        query.push(`exclude=${urlEncode(filter.tagsExclude.map((t) => t.id).sort(byteSort).join(","))}`);
+        query.push(`exclude=${urlEncode(filter.tagsExclude.map((t) => t.id).sort(cmp).join(","))}`);
       }
       for (const t of filter.contentTypes) {
         const kind = t === "MANGA" ? "manga" : t === "MANHWA" ? "manhwa" : t === "MANHUA" ? "manhua" : null;

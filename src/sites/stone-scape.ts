@@ -13,7 +13,7 @@ import {
 import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
 import { noImages } from "../lib/chapters";
 import { get, intOf, isObject, nonEmptyStr, objects, strings } from "../lib/json";
-import { cmpStr, formatNumber, parseF32, queryText, uniqueBy } from "../lib/text";
+import { cmp, formatNumber, parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** StoneScape: the site's JSON API (`/api/series`); novels are filtered out. */
@@ -36,7 +36,7 @@ function listPath(offset: number, order: SortOrder, filter: ListFilter): string 
   const query = queryText(filter);
   if (query !== undefined) url += `&search=${urlEncode(query)}`;
   if (filter.tags.length > 0) {
-    const ids = filter.tags.map((t) => t.id).sort(cmpStr);
+    const ids = filter.tags.map((t) => t.id).sort(cmp);
     url += `&genres=${ids.join(",")}`;
   }
   const status = (() => {

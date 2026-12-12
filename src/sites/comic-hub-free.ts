@@ -14,7 +14,7 @@ import {
 import { joinAll } from "../lib/async";
 import { chaptersOldestFirst, noImages } from "../lib/chapters";
 import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
-import { cmpStr, queryText, uniqueBy } from "../lib/text";
+import { cmp, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -205,7 +205,7 @@ export default defineSource((ctx) => {
         const t = tagOf(a);
         if (t && !NON_GENRES.includes(t.id)) tags.push(t);
       }
-      const unique = uniqueBy(tags, (t) => t.id).sort((a, b) => cmpStr(a.title, b.title));
+      const unique = uniqueBy(tags, (t) => t.id).sort((a, b) => cmp(a.title, b.title));
       return { availableTags: unique, availableStates: ["ONGOING", "FINISHED"] };
     },
   };

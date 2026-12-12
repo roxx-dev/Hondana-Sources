@@ -15,7 +15,7 @@ import {
 } from "hondana";
 import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
 import { tag } from "../../lib/dom";
-import { parseInt64, uniqueBy } from "../../lib/text";
+import { cmp, parseInt64, uniqueBy } from "../../lib/text";
 import { seriesChapterSlugs, toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 /** The decimal text of the runtime's id hash of `key` (exact, past 2^53), for the sites that put an id in the url. */
@@ -221,7 +221,7 @@ export default defineSource((ctx) => {
       }
       tags = uniqueBy(tags, (t) => t.id);
       const keyed = tags.map((t) => ({ t, k: t.title.toLowerCase() }));
-      keyed.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+      keyed.sort((a, b) => cmp(a.k, b.k));
       return { availableTags: keyed.map((x) => x.t), availableStates: STATES };
     },
   };

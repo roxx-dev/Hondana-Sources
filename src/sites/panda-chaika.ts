@@ -13,7 +13,7 @@ import {
 } from "hondana";
 import { noImages } from "../lib/chapters";
 import { arrOf, get, intOf, isObject, numOf, strOf, strings } from "../lib/json";
-import { cmpStr, parseF32, parseInt64, spaced, uniqueBy } from "../lib/text";
+import { cmp, parseF32, parseInt64, spaced, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
 
 /**
@@ -131,7 +131,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions(): Promise<FilterOptions> {
       const tags = COMMON_TAGS.map(tagOf);
-      tags.sort((a, b) => cmpStr(a.title, b.title));
+      tags.sort((a, b) => cmp(a.title, b.title));
       return { availableTags: tags };
     },
 
@@ -143,7 +143,7 @@ export default defineSource((ctx) => {
       const posted = numOf(root, "posted");
       const count = intOf(root, "filecount") ?? 0;
       const tags = fresh?.tags ?? manga.tags;
-      const titles = tags.map((t) => t.title).sort(cmpStr);
+      const titles = tags.map((t) => t.title).sort(cmp);
       return {
         url: manga.url,
         title: fresh?.title ?? manga.title,

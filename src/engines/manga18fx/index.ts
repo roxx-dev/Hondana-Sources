@@ -14,7 +14,7 @@ import {
   type Tag,
   text,
 } from "hondana";
-import { parseF32, uniqueBy } from "../../lib/text";
+import { cmp, parseF32, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 import { fetchDoc, textOpt } from "../../lib/dom";
 
@@ -308,7 +308,7 @@ export default defineSource((ctx) => {
         .map(tagOf)
         .filter((t): t is Tag => t !== undefined);
       tags = uniqueBy(tags, (t) => t.id);
-      tags.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+      tags.sort((a, b) => cmp(a.title, b.title));
       tags.push({ id: site.rawPath, title: RAW_TAG_TITLE });
       return { availableTags: tags, availableStates: availableStates() };
     },

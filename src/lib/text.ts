@@ -45,8 +45,8 @@ export function uniqueBy<T, K>(items: T[], key: (item: T) => K): T[] {
   return out;
 }
 
-/** Orders strings by code point, as Rust's `str` ordering does. */
-export function cmpStr(a: string, b: string): number {
+/** Orders strings (UTF-16 code units, like the default sort) or numbers, ascending; a `sort` comparator. */
+export function cmp<T extends string | number>(a: T, b: T): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 

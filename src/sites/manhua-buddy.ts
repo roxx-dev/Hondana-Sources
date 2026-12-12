@@ -14,7 +14,7 @@ import {
 } from "hondana";
 import { chaptersOldestFirst, noImages } from "../lib/chapters";
 import { attrOpt, fetchDoc, linkTags, textOpt } from "../lib/dom";
-import { cmpStr, parseF32, queryText, uniqueBy } from "../lib/text";
+import { cmp, parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** manhuabuddy.com (not ManhwaBuddy). Only main-list cards carry `.item-meta-bottom`; sidebar rankings don't. */
@@ -105,8 +105,8 @@ export default defineSource((ctx) => {
   }
 
   function parseDetails(doc: Document, manga: { url: string; title: string }): MangaInput {
-    const line = (label: string) =>
-      doc.select("div.manga-info div.line").find((e) => e.text().startsWith(label))?.first("span.line-content") ?? null;
+    const lines = doc.select("div.manga-info div.line");
+    const line = (label: string) => lines.find((e) => e.text().startsWith(label))?.first("span.line-content") ?? null;
 
     const tags = linkTags(line("Genres")?.select("a[href*=/genre/]") ?? []);
     const authors = (line("Authors")?.select("a") ?? []).map((a) => textOpt(a)).filter((t): t is string => t !== undefined);
@@ -186,7 +186,7 @@ export default defineSource((ctx) => {
         seen.add(key);
         tags.push({ id: key, title: text.titleCase(name) });
       }
-      tags.sort((a, b) => cmpStr(a.title, b.title));
+      tags.sort((a, b) => cmp(a.title, b.title));
       return { availableTags: tags, availableStates: ["FINISHED" as MangaState], availableContentTypes: CONTENT_TYPES };
     },
   };

@@ -15,7 +15,7 @@ import {
 } from "hondana";
 import { get, isObject, numOf, objects, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked, join2, settleChunked } from "../lib/async";
-import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
+import { cmp, formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
 
 /**
@@ -73,7 +73,7 @@ function localized(value: unknown): string | undefined {
     return typeof value === "string" ? value : undefined;
   }
   // Otherwise the first language alphabetically.
-  const keys = Object.keys(value).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const keys = Object.keys(value).sort(cmp);
   const picked = get(value, LANGUAGE) ?? (keys[0] === undefined ? undefined : value[keys[0]]);
   if (typeof picked !== "string") return undefined;
   const t = picked.trim();
@@ -349,7 +349,7 @@ export default defineSource((ctx) => {
         tags.push({ id, title });
       }
       const key = (t: Tag) => t.title.toLowerCase();
-      tags.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+      tags.sort((a, b) => cmp(key(a), key(b)));
       return { availableTags: tags, availableLocales: LOCALES, availableStates: STATES, availableContentTypes: TYPES };
     },
   };

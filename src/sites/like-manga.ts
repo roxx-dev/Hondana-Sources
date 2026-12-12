@@ -16,7 +16,7 @@ import { get, idKey, intOf, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
 import { requirePages } from "../lib/chapters";
 import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
-import { formatNumber, nonEmpty, trimNonEmpty, uniqueBy } from "../lib/text";
+import { cmp, formatNumber, nonEmpty, parseF32, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /** LikeManga (mgread.io), WordPress "Init Manga" theme: HTML lists, JSON search/details/chapters. */
@@ -135,7 +135,7 @@ export default defineSource((ctx) => {
         const title = textOpt(a);
         if (path === undefined || title === undefined) continue;
         const statText = textOpt(card.first(".manga-stats-bar span"))?.trim();
-        const stars = statText !== undefined && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(statText) ? Math.fround(Number(statText)) : undefined;
+        const stars = statText === undefined ? undefined : parseF32(statText);
         const cover = card.first("img")?.imageSrc() ?? undefined;
         const m = mangaOf(path, title, cover, stars === undefined ? -1 : Math.fround(stars / 5), domain);
         if (!isAnime(m.url)) out.push(m);
@@ -216,7 +216,7 @@ export default defineSource((ctx) => {
           uploadDate: created === undefined ? 0 : dates.parse("yyyy-MM-dd", [...created].slice(0, 10).join("")),
         });
       }
-      chapters.sort((a, b) => ((a.number ?? 0) < (b.number ?? 0) ? -1 : (a.number ?? 0) > (b.number ?? 0) ? 1 : 0));
+      chapters.sort((a, b) => cmp(a.number ?? 0, b.number ?? 0));
 
       const adult = genreSlugs.some((g) => ADULT_GENRES.includes(g));
       return {

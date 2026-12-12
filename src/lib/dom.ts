@@ -24,7 +24,7 @@ export function tag(id: string, title: string): Tag {
 }
 
 /** A genre-style link: the last path segment as the id and the link text as the title (neither empty). */
-export function linkTag(a: { attr(name: string): string; text(): string }): Tag | null {
+function linkTag(a: { attr(name: string): string; text(): string }): Tag | null {
   const key = text.lastPathSegment(a.attr("href"));
   if (key === "") return null;
   const title = a.text();

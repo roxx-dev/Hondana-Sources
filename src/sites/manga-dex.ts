@@ -15,7 +15,7 @@ import {
 } from "hondana";
 import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked, join2 } from "../lib/async";
-import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
+import { cmp, formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
 import { queryItemEncode } from "../lib/url";
 
 /**
@@ -55,7 +55,7 @@ function objectsOpt(v: unknown): JsonObject[] | null {
 }
 
 /** Keys in alphabetical order (the Rust side's maps are sorted). */
-const sortedKeys = (o: JsonObject): string[] => Object.keys(o).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+const sortedKeys = (o: JsonObject): string[] => Object.keys(o).sort(cmp);
 
 function localizedString(dict: unknown): string | undefined {
   if (!isObject(dict)) return undefined;
@@ -389,7 +389,7 @@ export default defineSource((ctx) => {
       const data = objectsOpt(get(json, "data"));
       if (data === null) return { availableTags: [] };
       const tags = data.map(tagOf).filter((t): t is Tag => t !== undefined);
-      tags.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+      tags.sort((a, b) => cmp(a.title, b.title));
       for (const [key, title] of DEMOGRAPHICS) {
         tags.push({ id: `${DEMOGRAPHIC_PREFIX}${key}`, title: `${title} (demographic)` });
       }

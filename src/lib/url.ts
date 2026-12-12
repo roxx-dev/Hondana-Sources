@@ -25,12 +25,21 @@ function encodeWith(s: string, keep: (c: string) => boolean): string {
 
 /** Percent-encodes everything except RFC 3986 unreserved characters (`A-Za-z0-9-._~`), UTF-8 (Rust `text::url_encode`). */
 export function urlEncode(s: string): string {
-  return encodeWith(s, (c) => /[A-Za-z0-9\-._~]/.test(c));
+  try {
+    // `encodeURIComponent` also leaves `! ' ( ) *` as they are; it throws on a lone surrogate (the slow path encodes it).
+    return encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  } catch {
+    return encodeWith(s, (c) => /[A-Za-z0-9\-._~]/.test(c));
+  }
 }
 
 /** Like `urlEncode`, but also leaves `! $ ' ( ) * , ; : @ / ?` as they are (a query item of an API URL). */
 export function queryItemEncode(s: string): string {
-  return encodeWith(s, (c) => /[A-Za-z0-9\-._~!$'()*,;:@/?]/.test(c));
+  try {
+    return encodeURIComponent(s).replace(/%(?:24|2C|2F|3A|3B|3F|40)/g, (m) => String.fromCharCode(parseInt(m.slice(1), 16)));
+  } catch {
+    return encodeWith(s, (c) => /[A-Za-z0-9\-._~!$'()*,;:@/?]/.test(c));
+  }
 }
 
 /** Percent-decoding that returns null on a malformed escape or a non-UTF-8 result. */
