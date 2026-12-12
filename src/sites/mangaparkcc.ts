@@ -11,9 +11,8 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, strOf } from "../lib/json";
+import { get, isObject, strings, strOf } from "../lib/json";
 import { attrOpt, textOpt } from "../lib/dom";
-import { strings } from "../lib/json";
 import { queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -184,7 +183,7 @@ export default defineSource((ctx) => {
           if (src) srcs.push(src);
         }
       }
-      return uniqueBy(srcs, (s) => s).map((s) => ({ url: toAbsoluteUrl(s, domain) }));
+      return uniqueBy(srcs, (s) => s).map((s) => ({ id: s, url: toAbsoluteUrl(s, domain) }));
     },
 
     async getFilterOptions() {

@@ -10,10 +10,9 @@ import {
   type MangaInput,
   type Tag,
 } from "hondana";
-import { get, isObject, strOf } from "../lib/json";
+import { get, isObject, parseJsonBytes, strOf } from "../lib/json";
 import { strictBase64Decode } from "../lib/codec";
 import { fetchDoc, textOpt } from "../lib/dom";
-import { parseJsonBytes } from "../lib/json";
 import { queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 

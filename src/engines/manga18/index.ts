@@ -144,7 +144,8 @@ export default defineSource((ctx) => {
       for (const script of doc.select("script")) {
         const urls = slideUrls(script.data());
         if (urls === undefined) continue;
-        const pages: PageInput[] = urls.map((u) => ({ url: toAbsoluteUrl(u, domain) }));
+        // The id hashes the URL as decoded, before it is made absolute (stored ids depend on it).
+        const pages: PageInput[] = urls.map((u) => ({ id: u, url: toAbsoluteUrl(u, domain) }));
         if (pages.length > 0) return pages;
       }
       throw errors.parse(`No page list in ${url}`);

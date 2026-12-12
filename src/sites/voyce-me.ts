@@ -36,11 +36,8 @@ const STATIC_URL = "https://dlkfxmdtxtzpb.cloudfront.net/";
 /** Published comics and webtoons (types 2 and 4; the rest are prose). */
 const SERIES_FILTER = "publish: { _eq: 1 }, type: { id: { _in: [2, 4] } }";
 
-/**
- * A chapter's id is the hash of `voyce-<id>` (stored ids depend on it), so the chapter's url carries
- * that prefix: the host derives the id from the url. Plain ids from older saves are accepted too.
- */
-const CHAPTER_PREFIX = "voyce-";
+/** A chapter's url is the site's plain id; its record id is the hash of `voyce-<id>` (stored ids depend on it). */
+const CHAPTER_ID_PREFIX = "voyce-";
 
 export default defineSource((ctx) => {
   async function query(queryText: string, variables: Record<string, unknown>): Promise<unknown> {
@@ -108,7 +105,8 @@ export default defineSource((ctx) => {
         seenNames.add(name);
         const created = get(row, "created_at");
         out.push({
-          url: `${CHAPTER_PREFIX}${id}`,
+          id: `${CHAPTER_ID_PREFIX}${id}`,
+          url: String(id),
           name,
           number: text.keyedChapterNumber(name) ?? index + 1,
           uploadDate: typeof created === "string" ? dates.parse("yyyy-MM-dd", Array.from(created).slice(0, 10).join("")) : 0,
@@ -217,7 +215,7 @@ export default defineSource((ctx) => {
     },
 
     async getPages(chapter) {
-      const raw = chapter.url.startsWith(CHAPTER_PREFIX) ? chapter.url.slice(CHAPTER_PREFIX.length) : chapter.url;
+      const raw = chapter.url;
       const id = /^[+-]?\d+$/.test(raw) ? Number(raw) : undefined;
       if (id === undefined) throw noImages(raw, ctx.domain());
       const data = await query(

@@ -55,6 +55,15 @@ export function intOf(v: unknown, key?: string): number | undefined {
   return typeof x === "number" && Number.isInteger(x) && Math.abs(x) < 9.0e15 ? x : undefined;
 }
 
+/**
+ * An `id` key for `MangaInput`/`ChapterInput`/`PageInput` that is a number the site gave: the record's id
+ * itself (the Rust `int_of(..)` ids). Undefined when `n` is absent, negative or not a safe integer, so
+ * the record falls back to the id derived from its url.
+ */
+export function idKey(n: number | undefined): number | undefined {
+  return n !== undefined && Number.isSafeInteger(n) && n >= 0 ? n : undefined;
+}
+
 /** A JSON boolean. */
 export function boolOf(v: unknown, key: string): boolean | undefined {
   const x = get(v, key);

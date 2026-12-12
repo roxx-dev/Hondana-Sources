@@ -693,6 +693,8 @@ export default defineSource((ctx: SourceContext) => {
       if (row.href === undefined) return;
       const date = row.dateTitle ?? row.dateText;
       out.push({
+        // The id hashes the bare link: the style query is added to the url only.
+        id: row.href,
         url: appendQuery(s.stylePage, row.href),
         name: row.pText ?? row.ownText ?? `Chapter ${i + 1}`,
         number: i + 1,

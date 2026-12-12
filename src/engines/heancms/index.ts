@@ -13,16 +13,16 @@ import {
   type Chapter,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
+import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
 import { tag } from "../../lib/dom";
 import { parseInt64, uniqueBy } from "../../lib/text";
-import { toAbsoluteUrl, urlEncode } from "../../lib/url";
+import { seriesChapterSlugs, toAbsoluteUrl, urlEncode } from "../../lib/url";
 
-/** TEMP (step 2 replaces it with an id key). */
-function generateUid(s: string): number {
+/** The decimal text of the runtime's id hash of `key` (exact, past 2^53), for the sites that put an id in the url. */
+function uidText(key: string): string {
   let hash = BigInt(0);
-  for (const c of s) hash = BigInt.asIntN(64, hash * BigInt(31) + BigInt(c.codePointAt(0) ?? 0));
-  return Number(hash === BigInt(0) ? BigInt(-1) : hash);
+  for (const c of key) hash = BigInt.asIntN(64, hash * BigInt(31) + BigInt(c.codePointAt(0) ?? 0));
+  return String(hash === BigInt(0) ? BigInt(-1) : hash);
 }
 
 const PAGE_SIZE = 12;
@@ -50,31 +50,12 @@ function statusName(state: MangaState): string {
   }
 }
 
-/** An array of objects only (all-or-nothing, like the Rust `objects`). */
-function objects(v: unknown): Record<string, unknown>[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as Record<string, unknown>[]) : [];
-}
-
-/** An integer, or a float with no fractional part. */
-function intOf(v: unknown, key: string): number | undefined {
-  const n = numOf(v, key);
-  return n !== undefined && Number.isInteger(n) && Math.abs(n) < 9.0e15 ? n : undefined;
-}
-
 /** An `id` given as a number or a numeric string. */
 function idOf(v: unknown): number | undefined {
   const n = intOf(v, "id");
   if (n !== undefined) return n;
   const s = strOf(v, "id");
   return s === undefined ? undefined : parseInt64(s);
-}
-
-/** `…/series/<series>/<chapter>` → its two slugs, from the last three path segments. */
-function seriesChapterSlugs(url: string): [string, string] | undefined {
-  const parts = url.split("/").filter((p) => p !== "");
-  const n = parts.length;
-  if (n >= 3 && parts[n - 3] === "series") return [parts[n - 2] ?? "", parts[n - 1] ?? ""];
-  return undefined;
 }
 
 /** HeanCMS: lists and chapters from the `api.<domain>` JSON API. */
@@ -94,15 +75,17 @@ export default defineSource((ctx) => {
     const slug = strOf(json, "series_slug");
     const title = strOf(json, "title");
     if (slug === undefined || title === undefined) return undefined;
-    // `url` carries the numeric id the chapter endpoint keys on.
-    const id = idOf(json) ?? generateUid(slug);
+    // `url` carries the numeric id the chapter endpoint keys on; the record's id is that number
+    // (the slug's hash without one).
+    const id = idOf(json);
     const thumbnail = strOf(json, "thumbnail") ?? "";
     const alt = strOf(json, "alternative_names");
     const rating = numOf(json, "rating");
     const status = strOf(json, "status");
     const description = strOf(json, "description");
     return {
-      url: String(id),
+      id: idKey(id) ?? slug,
+      url: id === undefined ? uidText(slug) : String(id),
       title,
       altTitle: alt !== undefined && alt !== "" ? alt : null,
       publicUrl: toAbsoluteUrl(`/series/${slug}`, domain),
@@ -126,6 +109,7 @@ export default defineSource((ctx) => {
       const day = created === undefined ? undefined : created.split("T")[0];
       const name = strOf(entry, "chapter_name");
       out.push({
+        id: idKey(idOf(entry)),
         url,
         name: name !== undefined && name !== "" ? name : `Chapter ${i + 1}`,
         number: i + 1,

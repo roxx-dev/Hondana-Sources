@@ -13,10 +13,9 @@ import {
   type Tag,
   text,
 } from "hondana";
-import { get, strOf } from "../lib/json";
+import { get, intOf, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
 import { attrOpt, textOpt } from "../lib/dom";
-import { intOf } from "../lib/json";
 import { formatNumber, trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -147,6 +146,7 @@ export default defineSource((ctx) => {
       const title = rawTitle === undefined ? "" : trimSpaces(rawTitle);
       const date = strOf(row, "date");
       out.push({
+        id: `webtoonclub-${id}`,
         url: `${mangaUrl}/${slug}`,
         name: `Chapter ${formatNumber(number)}` + (title !== "" ? ` – ${title}` : ""),
         number,

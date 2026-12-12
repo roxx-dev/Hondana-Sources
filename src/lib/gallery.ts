@@ -120,7 +120,8 @@ export function galleryAdults(ctx: SourceContext, cfg: GalleryConfig, pageSize: 
       if (key === "" || name === "") continue;
       tags.push(tag(key, text.titleCase(name)));
     }
-    const chapter: ChapterInput = { url: readerUrl, name: manga.title, number: 1, volume: 0, uploadDate: 0 };
+    // The gallery's one chapter has the gallery's own id.
+    const chapter: ChapterInput = { id: manga.url, url: readerUrl, name: manga.title, number: 1, volume: 0, uploadDate: 0 };
     const rawTitle = textOpt(doc.first(cfg.selectTitle));
     return {
       url: manga.url,

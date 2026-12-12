@@ -17,6 +17,7 @@ import { PAGE_FETCH_LIMIT, settleChunked, unwrap } from "../lib/async";
 import { parseRfc2822 } from "../lib/dates";
 import { parseF32, parseF64, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
+import { textOpt } from "../lib/dom";
 
 /**
  * xComic (comik.to). Chapters come from the title's English "source" (one per group) with the most
@@ -265,10 +266,6 @@ interface SourceCard {
   count: number;
 }
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
 
 function englishSources(doc: { select(css: string): Element[] }): SourceCard[] {
   const out: SourceCard[] = [];

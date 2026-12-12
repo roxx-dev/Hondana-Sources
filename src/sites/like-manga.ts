@@ -12,11 +12,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, strOf } from "../lib/json";
+import { get, idKey, intOf, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
 import { requirePages } from "../lib/chapters";
 import { attrOpt, textOpt } from "../lib/dom";
-import { intOf } from "../lib/json";
 import { formatNumber, nonEmpty, toTitleCase, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
@@ -209,6 +208,7 @@ export default defineSource((ctx) => {
         const rawName = strOf(e, "title")?.trim();
         const created = strOf(e, "created_at");
         chapters.push({
+          id: idKey(intOf(e, "id")),
           url: `${prefix}${chapterSlug}/`,
           name: `Chapter ${formatNumber(number)}` + (rawName !== undefined && rawName !== "" ? ` – ${rawName}` : ""),
           number,

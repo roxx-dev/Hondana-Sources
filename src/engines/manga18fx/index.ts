@@ -16,6 +16,7 @@ import {
 } from "hondana";
 import { parseF32, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
+import { textOpt } from "../../lib/dom";
 
 /**
  * Manga18Fx's custom (non-WordPress) theme, shared by MangaDass, MangaDNA, Manga18Fx and Manhwa18.cc.
@@ -44,10 +45,6 @@ const RAW_TAG_TITLE = "Raw";
 /** Every search adds a listing: the map starts over past this many, rather than growing for good. */
 const MAX_PAGERS = 256;
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
 
 function orderKey(order: SortOrder): string {
   switch (order) {

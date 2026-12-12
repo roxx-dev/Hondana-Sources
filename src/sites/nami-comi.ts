@@ -13,7 +13,7 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
+import { get, isObject, type JsonObject, numOf, objects, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
 import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
@@ -63,10 +63,6 @@ function typeKey(t: ContentType): string | undefined {
     default:
       return undefined;
   }
-}
-
-function objects(v: unknown): JsonObject[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as JsonObject[]) : [];
 }
 
 /** A `{lang: text}` map (English, else any value, trimmed and non-empty) or a plain string. */

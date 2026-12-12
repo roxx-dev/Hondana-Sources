@@ -13,11 +13,10 @@ import {
   type Tag,
   text,
 } from "hondana";
-import { get, strOf } from "../lib/json";
+import { get, intOf, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked, join2 } from "../lib/async";
 import { requirePages } from "../lib/chapters";
 import { textOpt } from "../lib/dom";
-import { intOf } from "../lib/json";
 import { trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 

@@ -18,6 +18,7 @@ import {
 } from "hondana";
 import { parseF32, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
+import { attrOpt, textOpt } from "../lib/dom";
 
 /**
  * Manga Fox (fanfox.net). Pages come from the mobile "roll" reader (the desktop one packs them in
@@ -150,14 +151,6 @@ function rollPath(chapterUrl: string): string {
   return chapterUrl.startsWith("/manga/") ? `/roll_manga/${chapterUrl.slice("/manga/".length)}` : chapterUrl;
 }
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
-const attrOpt = (e: Element | null | undefined, name: string): string | undefined => {
-  const v = e?.attr(name) ?? "";
-  return v === "" ? undefined : v;
-};
 
 /** A genre link: the last path segment as the id, the link text as the title (neither empty). */
 function linkTag(a: Element): Tag | undefined {
@@ -341,7 +334,7 @@ export default defineSource((ctx) => {
         const stable = src.split("?")[0] ?? src;
         if (seen.has(stable)) continue;
         seen.add(stable);
-        pages.push({ url: src });
+        pages.push({ id: stable, url: src });
       }
       if (pages.length === 0 && doc.root.text().includes("licensed and not available")) {
         throw errors.parse("Manga Fox has removed this chapter (licensed).");

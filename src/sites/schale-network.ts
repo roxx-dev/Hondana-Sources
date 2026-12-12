@@ -35,12 +35,8 @@ const TYPES: ContentType[] = ["MANGA", "OTHER"];
 const CAT_MANGA = 1 << 1;
 const CAT_OTHER = (1 << 2) | (1 << 3);
 
-/**
- * The gallery's one chapter had the id `uid("schale-<gallery>")` (stored ids depend on it), so its url
- * carries that prefix: the host derives a chapter's id from its url. Bare "<id>/<key>" urls from older
- * saves are accepted too.
- */
-const CHAPTER_PREFIX = "schale-";
+/** The gallery's one chapter has the gallery's url and the id `uid("schale-<gallery>")` (stored ids depend on it). */
+const CHAPTER_ID_PREFIX = "schale-";
 
 export default defineSource((ctx) => {
   function headers(): Record<string, string> {
@@ -208,7 +204,8 @@ export default defineSource((ctx) => {
       const created = get(root, "created_at");
       const millis = typeof updated === "number" ? updated : typeof created === "number" ? created : null;
       const chapter: ChapterInput = {
-        url: `${CHAPTER_PREFIX}${manga.url}`,
+        id: `${CHAPTER_ID_PREFIX}${manga.url}`,
+        url: manga.url,
         name: pageCount > 0 ? `Gallery (${pageCount} pages)` : "Gallery",
         number: 1,
         uploadDate: millis === null ? 0 : Math.trunc(millis),
@@ -231,7 +228,7 @@ export default defineSource((ctx) => {
     },
 
     async getPages(chapter) {
-      const galleryUrl = chapter.url.startsWith(CHAPTER_PREFIX) ? chapter.url.slice(CHAPTER_PREFIX.length) : chapter.url;
+      const galleryUrl = chapter.url;
       const token = await accessToken(galleryUrl, null);
       try {
         return await pagesWith(galleryUrl, token);

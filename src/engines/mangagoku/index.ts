@@ -10,9 +10,8 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
+import { get, isObject, numOf, objects, strOf } from "../../lib/json";
 import { attrOpt, textOpt } from "../../lib/dom";
-import { objects } from "../../lib/json";
 import { capitalizeFirst, trimSpaces, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 

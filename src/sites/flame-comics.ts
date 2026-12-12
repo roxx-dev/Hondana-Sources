@@ -10,9 +10,8 @@ import {
   type MangaState,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
+import { get, idKey, intOf, isObject, type JsonObject, numOf, objects, strings, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
-import { intOf, strings } from "../lib/json";
 import { formatNumber, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl } from "../lib/url";
 
@@ -46,11 +45,6 @@ function contentType(kind: string): ContentType | undefined {
     default:
       return undefined;
   }
-}
-
-/** Objects of an array, empty unless every element is one. */
-function objects(v: unknown): JsonObject[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as JsonObject[]) : [];
 }
 
 /** Case-insensitive title order (case-folded; no locale collation). */
@@ -251,6 +245,7 @@ export default defineSource((ctx) => {
         const rawTitle = strOf(entry, "title")?.trim();
         const released = numOf(entry, "release_date");
         chapters.push({
+          id: idKey(intOf(entry, "chapter_id")),
           url: `/series/${id}/${token}`,
           name: `Chapter ${formatNumber(number)}` + (rawTitle !== undefined && rawTitle !== "" ? ` – ${rawTitle}` : ""),
           number,

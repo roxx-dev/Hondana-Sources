@@ -390,7 +390,8 @@ export default defineSource((ctx) => {
       if (baseUrl === undefined || hash === undefined || files === undefined) {
         throw errors.parse(`Invalid at-home response for chapter ${chapter.url}`);
       }
-      return files.map((filename) => ({ url: `${baseUrl}/data/${hash}/${filename}` }));
+      // Page ids hash the chapter id and the position, not the (per-session) server url.
+      return files.map((filename, index) => ({ id: `${chapter.url}/${index}`, url: `${baseUrl}/data/${hash}/${filename}` }));
     },
 
     async getFilterOptions(): Promise<FilterOptions> {

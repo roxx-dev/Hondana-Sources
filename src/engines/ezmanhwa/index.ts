@@ -13,7 +13,7 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
+import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
 import { chunked, PAGE_FETCH_LIMIT } from "../../lib/async";
 import { formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
 import { seriesSlugIn, urlEncode } from "../../lib/url";
@@ -24,8 +24,7 @@ import { seriesSlugIn, urlEncode } from "../../lib/url";
  * `params`: `apiBase` (optional) is the API root; without it the API is `https://api.<domain>/api/v1`.
  * The domain is the site's own, not the API host.
  *
- * The Rust source keyed chapters by the API's numeric ids; scripts can't set ids, so they are derived
- * from the urls.
+ * Chapters keep the API's numeric ids as their record ids (the url hash without one), as in the Rust source.
  */
 
 const PAGE_SIZE = 20;
@@ -71,11 +70,6 @@ function typeValue(t: ContentType): string | undefined {
     default:
       return undefined;
   }
-}
-
-/** The array's objects, empty unless every element is one. */
-function objects(v: unknown): Record<string, unknown>[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as Record<string, unknown>[]) : [];
 }
 
 export default defineSource((ctx) => {
@@ -143,6 +137,7 @@ export default defineSource((ctx) => {
       const title = nonEmpty(strOf(entry, "title")?.trim());
       const created = strOf(entry, "createdAt");
       out.push({
+        id: idKey(intOf(entry, "id")),
         url: `/series/${slug}/chapters/${chapterSlug}`,
         name: `Chapter ${formatNumber(number)}` + (title === undefined ? "" : ` – ${title}`),
         number,

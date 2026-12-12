@@ -10,7 +10,7 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../../lib/json";
+import { get, idKey, intOf, isObject, numOf, objects, strings, strOf } from "../../lib/json";
 import { tag } from "../../lib/dom";
 import { formatNumber, parseF64, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
@@ -56,25 +56,9 @@ function listParams(order: SortOrder, filter: ListFilter): string {
   return `${params}&sort=${sortSlug(order)}`;
 }
 
-/** An array of objects only (all-or-nothing, like the Rust `objects`). */
-function objects(v: unknown): Record<string, unknown>[] {
-  return Array.isArray(v) && v.every(isObject) ? (v as Record<string, unknown>[]) : [];
-}
-
-/** An array of strings only, else undefined. */
-function strs(v: unknown): string[] | undefined {
-  return Array.isArray(v) && v.every((x): x is string => typeof x === "string") ? v : undefined;
-}
-
 /** A chapter number as a label: whole numbers keep ".0" ("Chapter 3.0"). */
 function floatLabel(n: number): string {
   return Number.isFinite(n) && Number.isInteger(n) && Math.abs(n) < 1e16 ? n.toFixed(1) : formatNumber(n);
-}
-
-/** An integer, or a float with no fractional part. */
-function intOf(v: unknown, key: string): number | undefined {
-  const n = numOf(v, key);
-  return n !== undefined && Number.isInteger(n) && Math.abs(n) < 9.0e15 ? n : undefined;
 }
 
 /** MangAdventure: a JSON API (`/api/v2`) for everything. */
@@ -102,10 +86,11 @@ export default defineSource((ctx) => {
       // Milliseconds, returned as a string.
       const publishedText = strOf(entry, "published");
       const published = (publishedText === undefined ? undefined : parseF64(publishedText)) ?? numOf(entry, "published");
-      const groups = strs(get(entry, "groups"));
+      const groups = strings(get(entry, "groups"));
       const fullTitle = strOf(entry, "full_title");
       const title = strOf(entry, "title");
       out.push({
+        id: idKey(intOf(entry, "id")),
         url,
         name:
           (fullTitle !== undefined && fullTitle !== "" ? fullTitle : undefined) ??
@@ -175,14 +160,14 @@ export default defineSource((ctx) => {
       const details = detailsR.value;
       const chapters = chaptersFrom(objects(get(chaptersR.value, "results")));
 
-      const authors = [...(strs(get(details, "authors")) ?? []), ...(strs(get(details, "artists")) ?? [])];
-      const tags: Tag[] = (strs(get(details, "categories")) ?? []).map((c) => tag(c, text.titleCase(c)));
+      const authors = [...(strings(get(details, "authors")) ?? []), ...(strings(get(details, "artists")) ?? [])];
+      const tags: Tag[] = (strings(get(details, "categories")) ?? []).map((c) => tag(c, text.titleCase(c)));
       const stateLabel = strOf(details, "status");
       const description = strOf(details, "description");
       return {
         url: manga.url,
         title: strOf(details, "title") ?? manga.title,
-        altTitle: strs(get(details, "aliases"))?.[0] ?? null,
+        altTitle: strings(get(details, "aliases"))?.[0] ?? null,
         coverUrl: strOf(details, "cover") ?? undefined,
         tags: uniqueBy(tags, (t) => t.id),
         state: stateLabel === undefined ? null : text.stateFromLabel(stateLabel),

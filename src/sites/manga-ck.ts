@@ -12,10 +12,9 @@ import {
   type Tag,
   text,
 } from "hondana";
-import { get, isObject, strOf, type JsonObject } from "../lib/json";
+import { get, intOf, isObject, type JsonObject, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
 import { attrOpt, textOpt } from "../lib/dom";
-import { intOf } from "../lib/json";
 import { capitalized, nonEmpty, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 

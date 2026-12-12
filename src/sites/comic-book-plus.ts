@@ -15,6 +15,7 @@ import {
 import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
 import { nonEmpty, parseF32, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
+import { attrOpt, textOpt } from "../lib/dom";
 
 /**
  * Comic Book Plus: public-domain comics. A series is a category (`/?cid=N`), each book (`/?dlid=N`)
@@ -49,14 +50,6 @@ interface Book {
   added: number | undefined;
 }
 
-const textOpt = (e: Element | null | undefined): string | undefined => {
-  const t = e?.text() ?? "";
-  return t === "" ? undefined : t;
-};
-const attrOpt = (e: Element | null | undefined, name: string): string | undefined => {
-  const v = e?.attr(name) ?? "";
-  return v === "" ? undefined : v;
-};
 const capture = (re: RegExp, s: string): string | undefined => re.exec(s)?.[1];
 
 function issueNumber(name: string): number | undefined {

@@ -12,8 +12,7 @@ import {
   type Tag,
   text,
 } from "hondana";
-import { get, isObject, numOf, strOf } from "../lib/json";
-import { intOf, objects, strings } from "../lib/json";
+import { get, intOf, isObject, numOf, objects, strings, strOf } from "../lib/json";
 import { formatNumber, queryText, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
 
@@ -123,6 +122,7 @@ export default defineSource((ctx) => {
       const translator = strOf(row, "translator");
       const published = strOf(row, "publishedAt");
       chapters.push({
+        id: `fropi-${id}`,
         url: `${seriesPath}/chapters/${id}`,
         name: title ? `Chapter ${numberText}: ${title}` : `Chapter ${numberText}`,
         number,
