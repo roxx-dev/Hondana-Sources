@@ -48,12 +48,18 @@ Create `src/sites/<id>.ts` (same default export) and add an entry with `"engine"
 
 ## Publish
 
+The apps read the index from GitHub Pages: `https://roxx-dev.github.io/Hondana-Sources/`
+(`index.json`, `index.json.sig`, `scripts/...`), served from the `gh-pages` branch. From a clean,
+pushed `main`:
+
 ```bash
-npm run build
-hondana index sign dist
-hondana index verify dist
-# upload dist/
+npm run publish-index
 ```
+
+It typechecks, builds, signs with the local key (`~/.config/hondana/index-signing.key`, which never
+leaves this machine), verifies, and pushes exactly `dist/` to `gh-pages`. Pages updates within a
+minute or two; apps pick the new index up at their next refresh. The hondana CLI comes from
+`$HONDANA`, `../Hondana/target/release/hondana` or `PATH`.
 
 ## Runtime testing
 
