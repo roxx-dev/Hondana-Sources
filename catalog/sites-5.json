@@ -1,0 +1,15 @@
+[
+  {"id": "read-manga", "title": "Read Manga", "domain": "readmanga.cc", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/read-manga.js"},
+  {"id": "hentara", "title": "Hentara", "domain": "hentara.com", "locale": "en", "nsfw": true, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/hentara.js"},
+  {"id": "genz-toon", "title": "Genz Toon", "domain": "genztoons.net", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/genz-toon.js"},
+  {"id": "hentai-read", "title": "Hentai Read", "domain": "hentairead.com", "locale": "en", "nsfw": true, "status": "challenge", "engine": "site", "kind": "web scraper", "script": "sites/hentai-read.js"},
+  {"id": "toon-18x", "title": "Toon 18x", "domain": "toon18x.com", "locale": "en", "nsfw": true, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/toon-18x.js"},
+  {"id": "manga-freak", "title": "Manga Freak", "domain": "ww3.mangafreak.me", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-freak.js"},
+  {"id": "asura-scans", "title": "Asura Scans", "domain": "api.asurascans.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/asura-scans.js"},
+  {"id": "manhwa-read", "title": "Manhwa Read", "domain": "manhwaread.com", "locale": "en", "nsfw": true, "status": "challenge", "engine": "site", "kind": "web scraper", "script": "sites/manhwa-read.js"},
+  {"id": "chikari", "title": "Chikari", "domain": "chikari.moe", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/chikari.js"},
+  {"id": "milf-toon", "title": "Milf Toon", "domain": "milftoon.xxx", "locale": "en", "nsfw": true, "status": "blocked", "engine": "site", "kind": "web scraper", "script": "sites/milf-toon.js"},
+  {"id": "manga-berri", "title": "Manga Berri", "domain": "mangaberri.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-berri.js"},
+  {"id": "manhwa-buddy", "title": "Manhwa Buddy", "domain": "manhwabuddy.com", "locale": "en", "nsfw": true, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manhwa-buddy.js"},
+  {"id": "manga-cherri", "title": "Manga Cherri", "domain": "mangacherri.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-cherri.js"}
+]
