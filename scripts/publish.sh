@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build, sign and verify the index, then publish dist/ to the gh-pages branch, which GitHub Pages
-# serves at https://roxx-dev.github.io/Hondana-Sources/ (the apps' index address).
+# serves at https://roxx-dev.github.io/Hondana-Sources/ (the address apps read the index from).
 #
 # Signing happens here, on the machine that holds the key (~/.config/hondana/index-signing.key);
 # the key never goes to GitHub. Run from a clean, pushed main so every published index matches a
@@ -10,13 +10,11 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-# The hondana CLI: $HONDANA, else the sibling Hondana checkout's release build, else on PATH.
-hondana=${HONDANA:-}
-if [ -z "$hondana" ]; then
-  if [ -x ../Hondana/target/release/hondana ]; then hondana=../Hondana/target/release/hondana
-  elif command -v hondana >/dev/null 2>&1; then hondana=hondana
-  else echo "publish: no hondana CLI (build it: cargo build -p hondana-cli --release in ../Hondana, or set HONDANA)" >&2; exit 1
-  fi
+# The hondana CLI signs and checks the index: $HONDANA, else the one on PATH.
+hondana=${HONDANA:-hondana}
+if ! command -v "$hondana" >/dev/null 2>&1; then
+  echo "publish: no hondana CLI (put it on PATH or set HONDANA)" >&2
+  exit 1
 fi
 
 if [ -n "$(git status --porcelain)" ]; then

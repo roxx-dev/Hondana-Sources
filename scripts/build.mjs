@@ -1,4 +1,4 @@
-// Bundles every script entry point with esbuild and writes dist/index.json (spec §2, §6).
+// Bundles every script entry point with esbuild and writes dist/index.json (format 1).
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";

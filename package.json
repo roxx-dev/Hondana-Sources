@@ -7,7 +7,6 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
-    "sync-types": "cp ../Hondana/docs/source-api.d.ts types/hondana.d.ts",
     "publish-index": "sh scripts/publish.sh"
   },
   "devDependencies": {

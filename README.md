@@ -1,18 +1,20 @@
 # Hondana-Sources
 
-TypeScript site scripts for [Hondana](../Hondana). Each script is bundled to one ES2020 module,
-listed in a signed `dist/index.json`, downloaded by the apps and run in Hondana's embedded QuickJS
-engine against the host module `"hondana"`. Contract: `types/hondana.d.ts` (a copy of Hondana's
-`docs/source-api.d.ts`; refresh with `npm run sync-types`). Runtime rules and the index format:
-Hondana `docs/SOURCES-RUNTIME.md`.
+Manga source scripts in TypeScript. Each script is bundled into one ES2020 module, listed in a
+signed source index (`index.json` + `index.json.sig`) and published on GitHub Pages, where apps built
+on the Hondana runtime download it and run the scripts against the host module `"hondana"`.
+
+The API scripts are written against is `types/hondana.d.ts` (source API level 1); it is the whole
+contract, so replace it when the runtime's API level changes.
 
 ```
-types/hondana.d.ts            host API types
-src/lib/                      shared helpers, bundled into each script (keep parity-sensitive logic in the host's text/dates)
-src/engines/<engine>/index.ts engine scripts -> dist/scripts/engines/<engine>.js; settings come from ctx.params
-src/sites/<id>.ts             hand-written sites -> dist/scripts/sites/<id>.js
-catalog/sources.json          index entries (no hashes)
+types/hondana.d.ts            the "hondana" host module: records, http, html, text, dates, crypto…
+src/lib/                      shared helpers, bundled into each script that imports them
+src/engines/<engine>/index.ts engine scripts -> scripts/engines/<engine>.js; per-site settings come from ctx.params
+src/sites/<id>.ts             single-site scripts -> scripts/sites/<id>.js
+catalog/sources.json          the index's source entries (scripts and hashes are added by the build)
 scripts/build.mjs             bundles, hashes, writes dist/index.json
+scripts/publish.sh            builds, signs, verifies and publishes dist/ to the gh-pages branch
 ```
 
 ## Commands
@@ -29,28 +31,33 @@ Add an entry to `catalog/sources.json`:
 
 ```json
 { "id": "my-site", "title": "My Site", "domain": "my-site.example", "locale": "en",
-  "nsfw": false, "status": "live", "engine": "guya", "script": "engines/guya.js",
-  "params": { } }
+  "nsfw": false, "status": "live", "engine": "guya", "kind": "Guya API",
+  "script": "engines/guya.js", "params": { } }
 ```
 
-`params` is optional and reaches the script as `ctx.params`; engines document the keys they read.
-The id must be unique and, for a site already built into Hondana, equal to the built-in id.
+- `id`: unique and permanent (apps store it with the user's library).
+- `status`: `live`, `challenge` (the site shows a browser check first) or `blocked`.
+- `kind`: the short line apps show under the source's name.
+- `params`: optional; reaches the script as `ctx.params`. Engines document the keys they read.
+
+An entry without `script` changes only the given fields (`title`, `domain`, `nsfw`, `status`,
+`kind`) of a source the runtime already has; `{ "id": "...", "removed": true }` hides one.
 
 ## Add a new engine
 
 Create `src/engines/<name>/index.ts` with `export default defineSource(ctx => ({ ... }))` and point
 catalogue entries at `"script": "engines/<name>.js"`, `"engine": "<name>"`.
 
-## Add a hand-written site
+## Add a single-site script
 
 Create `src/sites/<id>.ts` (same default export) and add an entry with `"engine": "site"`,
-`"script": "sites/<id>.js"`. Scripts never set `id`/`source`; creation must not do network I/O.
+`"script": "sites/<id>.js"`. Scripts never set `id`/`source`, and creating a source must not do
+network I/O: do that in the first call that needs it.
 
 ## Publish
 
-The apps read the index from GitHub Pages: `https://roxx-dev.github.io/Hondana-Sources/`
-(`index.json`, `index.json.sig`, `scripts/...`), served from the `gh-pages` branch. From a clean,
-pushed `main`:
+Apps read the index from `https://roxx-dev.github.io/Hondana-Sources/` (`index.json`,
+`index.json.sig`, `scripts/...`), served from the `gh-pages` branch. From a clean, pushed `main`:
 
 ```bash
 npm run publish-index
@@ -58,13 +65,13 @@ npm run publish-index
 
 It typechecks, builds, signs with the local key (`~/.config/hondana/index-signing.key`, which never
 leaves this machine), verifies, and pushes exactly `dist/` to `gh-pages`. Pages updates within a
-minute or two; apps pick the new index up at their next refresh. The hondana CLI comes from
-`$HONDANA`, `../Hondana/target/release/hondana` or `PATH`.
+minute or two; apps pick the new index up at their next refresh. Signing and checking use the
+`hondana` CLI, taken from `$HONDANA` or `PATH`.
 
-## Runtime testing
+## Testing a script
 
 ```bash
 hondana check <id> --index dist --unsigned
 ```
 
-`--unsigned` exists only in the CLI and skips the signature check on a local build.
+`--unsigned` skips the signature check, for a local build that isn't signed yet.

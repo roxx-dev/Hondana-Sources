@@ -1,16 +1,12 @@
 /**
- * Hondana source API, level 1.
+ * Hondana source API, level 1: the host module `"hondana"` that source scripts import.
  *
- * The contract between the Hondana runtime (Rust, QuickJS-NG via rquickjs) and source scripts
- * (TypeScript, bundled to one ES2020 module per script by esbuild). This file is the single source
- * of truth: the runtime implements it, `Hondana-Sources/types/hondana.d.ts` is a copy of it.
- * Rules that types can't express are in `docs/SOURCES-RUNTIME.md`.
+ * Each script is bundled into one ES2020 module whose default export is a `SourceFactory`.
  *
  * Conventions
- * - Field names are camelCase on the JS side; the runtime maps them to the Rust snake_case models.
- * - Enum values are the persisted SCREAMING_SNAKE keys below.
- * - No 64-bit ids cross into JS: scripts never see or set `id`/`source` on manga, chapters or pages.
- *   The runtime keeps the Rust record and computes ids as `generate_uid(url)`.
+ * - Field names are camelCase; enum values are the persisted SCREAMING_SNAKE keys below.
+ * - Scripts never see or set ids or the owning source on manga, chapters or pages: the runtime
+ *   derives ids from URLs.
  * - Dates are epoch milliseconds; 0 means unknown.
  * - URLs a script returns may be site-relative ("/manga/x/") or absolute.
  */
