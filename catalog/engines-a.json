@@ -1,0 +1,19 @@
+[
+  {"id": "kewn-scans", "title": "Kewn Scans", "domain": "kewnscans.org", "locale": "en", "nsfw": false, "status": "live", "engine": "keyoapp", "kind": "Keyoapp engine", "script": "engines/keyoapp.js"},
+  {"id": "manga-bat", "title": "Manga Bat", "domain": "www.mangabats.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangabox", "kind": "Mangabox engine", "script": "engines/mangabox.js"},
+  {"id": "nelo-manga", "title": "Nelo Manga", "domain": "www.nelomanga.net", "locale": "en", "nsfw": false, "status": "challenge", "engine": "mangabox", "kind": "Mangabox engine", "script": "engines/mangabox.js"},
+  {"id": "en-thunder-scans", "title": "EN Thunder Scans", "domain": "en-thunderscans.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangareader", "kind": "MangaReader engine", "script": "engines/mangareader.js", "params": {"pageSize": 30, "listUrl": "/comics"}},
+  {"id": "hentai-20", "title": "Hentai 20", "domain": "hentai20.io", "locale": "en", "nsfw": true, "status": "blocked", "engine": "mangareader", "kind": "MangaReader engine", "script": "engines/mangareader.js"},
+  {"id": "rackus-reads", "title": "Rackus Reads", "domain": "rackusreads.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangareader", "kind": "MangaReader engine", "script": "engines/mangareader.js", "params": {"pageSize": 30}},
+  {"id": "rokari-comics", "title": "Rokari Comics", "domain": "rokaricomics.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangareader", "kind": "MangaReader engine", "script": "engines/mangareader.js", "params": {"selectChapter": "#chapterlist > ul > li:has(a[href])"}},
+  {"id": "shojo-scans", "title": "Shojo Scans", "domain": "violetmanga.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangareader", "kind": "MangaReader engine", "script": "engines/mangareader.js", "params": {"listUrl": "/comics"}},
+  {"id": "hive-comic", "title": "Hive Comic", "domain": "hivetoons.org", "locale": "en", "nsfw": false, "status": "live", "engine": "iken", "kind": "Iken API", "script": "engines/iken.js"},
+  {"id": "magus-toon", "title": "Magus Toon", "domain": "magustoon.org", "locale": "en", "nsfw": false, "status": "challenge", "engine": "iken", "kind": "Iken API", "script": "engines/iken.js"},
+  {"id": "vortex-scans", "title": "Vortex Scans", "domain": "vortexscans.org", "locale": "en", "nsfw": false, "status": "live", "engine": "iken", "kind": "Iken API", "script": "engines/iken.js"},
+  {"id": "nyx-scans", "title": "Nyx Scans", "domain": "nyxscans.com", "locale": "en", "nsfw": false, "status": "live", "engine": "iken", "kind": "Iken API", "script": "engines/iken.js"},
+  {"id": "hijala-scans", "title": "Hijala Scans", "domain": "en-hijala.com", "locale": "en", "nsfw": false, "status": "live", "engine": "iken", "kind": "Iken API", "script": "engines/iken.js"},
+  {"id": "ez-manga", "title": "EZ Manga", "domain": "ezmanga.org", "locale": "en", "nsfw": false, "status": "live", "engine": "ezmanhwa", "kind": "EZmanhwa API", "script": "engines/ezmanhwa.js", "params": {"apiBase": "https://vapi.ezmanga.org/api/v1"}},
+  {"id": "qi-scans", "title": "Qi Scans", "domain": "qimanga.com", "locale": "en", "nsfw": false, "status": "live", "engine": "ezmanhwa", "kind": "EZmanhwa API", "script": "engines/ezmanhwa.js"},
+  {"id": "pornhwa", "title": "Pornhwa", "domain": "pornhwa.me", "locale": "en", "nsfw": true, "status": "live", "engine": "pornhwa", "kind": "Pornhwa engine", "script": "engines/pornhwa.js", "params": {"seriesPath": "/read/", "pageSize": 40, "listPath": "/lists", "pageStyle": "path", "genreBrowse": true}},
+  {"id": "pornhwa-pro", "title": "Pornhwa (pro)", "domain": "pornhwa.pro", "locale": "en", "nsfw": true, "status": "live", "engine": "pornhwa", "kind": "Pornhwa engine", "script": "engines/pornhwa.js", "params": {"seriesPath": "/manhwa/", "pageSize": 18, "listPath": "/manhwa-list", "pageStyle": "query", "typeBrowse": true}}
+]
