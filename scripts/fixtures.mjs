@@ -8,10 +8,10 @@
 // current dist/ and compares with expected.json; replay never touches the network.
 //
 // Env: FIXTURES_DIR (default fixtures/), HONDANA (CLI path, else `hondana` on PATH), HONDANA_PROXY
-// (proxy for the retry step of `record`), TOR_NEWNYM_CMD (how to get a new Tor circuit), CI.
+// (proxy for the retry step of `record`), TOR_NEWNYM_CMD (how to get a new Tor circuit).
 import { spawnSync } from "node:child_process";
 import {
-  appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
   renameSync, rmSync, writeFileSync,
 } from "node:fs";
 import net from "node:net";
@@ -24,7 +24,6 @@ const dist = join(repo, "dist");
 const fixturesRoot = resolve(repo, process.env.FIXTURES_DIR || "fixtures");
 const cli = process.env.HONDANA || "hondana";
 const TOR_URL = "socks5h://127.0.0.1:9050";
-const IS_CI = !["", "0", "false"].includes((process.env.CI ?? "").toLowerCase());
 const ID_RE = /^[a-z0-9][a-z0-9._-]*$/;
 
 const RECORD_TIMEOUT_MS = 5 * 60_000;
@@ -199,7 +198,7 @@ const tor = {
     return (await this.open()) && this.working();
   },
   sh(cmd) {
-    return spawnSync("sh", ["-c", cmd], { stdio: IS_CI ? "ignore" : "inherit" }).status === 0;
+    return spawnSync("sh", ["-c", cmd], { stdio: "inherit" }).status === 0;
   },
   startCmd: process.platform === "darwin" ? "brew services start tor" : "sudo systemctl start tor",
   stopCmd: process.platform === "darwin" ? "brew services stop tor" : "sudo systemctl stop tor",
@@ -207,7 +206,6 @@ const tor = {
   /** Make sure a working Tor answers on 9050. Starts it locally if it isn't running. */
   async ensure() {
     if (await this.open()) return this.working() || (await this.waitReady(120));
-    if (IS_CI) return this.waitReady(120);
     console.log("fixtures: starting Tor");
     if (!this.sh(this.startCmd)) return false;
     this.startedByUs = true;
@@ -298,7 +296,7 @@ async function record() {
         console.log(`[${n + 1}/${ids.length}] ${id}: ${steps.length ? `partial (${steps.join(", ")} errored)` : "recorded"}${via === "proxy" ? " via proxy" : ""} (${secs}s)`);
       } else {
         results.push({ id, status: "failed", via, reason: res.reason });
-        console.log(`[${n + 1}/${ids.length}] ${id}: FAILED ${res.reason}${via === "proxy" ? " (also via proxy)" : ""}${!IS_CI && res.detail ? ` — ${res.detail}` : ""} (${secs}s)`);
+        console.log(`[${n + 1}/${ids.length}] ${id}: FAILED ${res.reason}${via === "proxy" ? " (also via proxy)" : ""}${res.detail ? ` — ${res.detail}` : ""} (${secs}s)`);
       }
       if (n < ids.length - 1) await sleep(opts.pause);
     }
@@ -326,13 +324,6 @@ function summarize(results) {
   const text = ["", "Summary", ...counts.map(([k, v]) => `  ${k}: ${v}`)];
   for (const r of results.filter((x) => x.status !== "plain")) text.push(`  ${r.id}: ${label(r)}`);
   console.log(text.join("\n"));
-
-  const file = process.env.GITHUB_STEP_SUMMARY;
-  if (file) {
-    const md = ["## Fixture recording", "", ...counts.map(([k, v]) => `- ${k}: **${v}**`), "", "| Source | Status |", "| --- | --- |",
-      ...results.map((r) => `| ${r.id} | ${label(r)} |`), ""];
-    appendFileSync(file, md.join("\n"));
-  }
 }
 
 // ---- test ---------------------------------------------------------------------------------------
@@ -360,7 +351,7 @@ function test() {
     const run = snapshot(id, { replay: join(dir, "recording") });
     if (run.code !== 0) {
       const err = run.stderr.toString("utf8").trim().split("\n").pop() ?? "";
-      console.log(`  ${id}: FAIL replay error (exit ${run.code})${!IS_CI && err ? ` — ${err}` : ""}`);
+      console.log(`  ${id}: FAIL replay error (exit ${run.code})${err ? ` — ${err}` : ""}`);
       failures.push(id);
       continue;
     }
@@ -380,9 +371,6 @@ function test() {
     failures.push(id);
     if (!expected) {
       console.log(`  ${id}: FAIL expected.json is missing`);
-    } else if (IS_CI) {
-      // Public logs: ids and key names only, never scraped content.
-      console.log(`  ${id}: FAIL differs in: ${differingKeys(expected, run.stdout).join(", ")}`);
     } else {
       console.log(`  ${id}: FAIL differs in: ${differingKeys(expected, run.stdout).join(", ")}`);
       const d = shortDiff(expected, run.stdout);

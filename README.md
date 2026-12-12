@@ -12,7 +12,7 @@ through GitHub Pages, as `index.json`, `index.json.sig` and `scripts/`.
 |---|---|
 | Quick start (typecheck, build) | Node.js (an LTS release) and npm. |
 | `npm run record`, `npm test`, `npm run publish-index` | The runtime's command-line tool. Set `HONDANA` to its path, or put `hondana` on `PATH`. See [Hondana](#hondana) for how to build it. |
-| `npm run publish-index` | Also `git` with push rights to `origin`, a clean checkout whose `HEAD` is `origin/main`, and the signing key at `~/.config/hondana/index-signing.key`. See [Publishing](#publishing). |
+| `npm run publish-index` | Also `git` with push rights to `origin`, a clean checkout whose `HEAD` is `origin/main`, the fixtures cloned into `fixtures/` (see [Replay tests](#replay-tests)), and the signing key at `~/.config/hondana/index-signing.key`. See [Publishing](#publishing). |
 
 ## Quick start
 
@@ -37,7 +37,6 @@ entries share an `id`, or when an entry names a script that was not built.
 | `scripts/build.mjs` | Bundles the scripts, hashes them, checks the catalogue, writes `dist/index.json`. |
 | `scripts/fixtures.mjs` | The record and replay tests behind `npm run record` and `npm test`. |
 | `scripts/publish.sh` | Signs and publishes `dist/` behind `npm run publish-index`. |
-| `.github/workflows/` | `test.yml` and `record.yml`, described under [Testing](#testing). |
 | `SOURCE-TESTING.md` | The hand-test tracker for a phone. |
 | `docs/` | Guides: [writing-sources.md](docs/writing-sources.md) and [catalogue.md](docs/catalogue.md). |
 
@@ -64,9 +63,15 @@ A fixture is the directory `<id>/` holding `recording/` (the CLI's recording of 
 source: its info, filters, a list page, a search, the details of the first title and the pages of a
 middle chapter.
 
-Fixtures live in a private repository, not in this one. By default the scripts use `fixtures/` in
-the checkout, which git ignores; set `FIXTURES_DIR` to use another directory (the workflows
-check the private repository out into `fixtures/`).
+Fixtures are copies of the sites' pages, so they live in the private repository
+`roxx-dev/Hondana-Fixtures`, not in this one. Clone it into `fixtures/` in the checkout, which git
+ignores:
+
+```bash
+git clone https://github.com/roxx-dev/Hondana-Fixtures.git fixtures
+```
+
+Set `FIXTURES_DIR` to use another directory. Everything runs on your machine; nothing runs on GitHub.
 
 ```bash
 npm run record -- [ids…] [flags]   # live requests; saves fixtures
@@ -85,7 +90,7 @@ With no ids, both commands cover every source in the catalogue. Both build `dist
 | `test` | `--update` | Rewrite `expected.json` where the replay differs, instead of failing. |
 
 Other environment variables: `HONDANA` (the CLI), `FIXTURES_DIR`, `TOR_NEWNYM_CMD` (how to get a
-fresh Tor circuit; the default restarts the service) and `CI`.
+fresh Tor circuit; the default restarts the service).
 
 How `record` works. It records on the plain network first. Only a source whose list step fails or
 times out is retried through the proxy, and only when you gave `--tor` or `--proxy`. It keeps a
@@ -94,31 +99,13 @@ recording is marked in two places: the run summary says "recorded via proxy", an
 `manifest.json` has `"proxy": true`. A source whose later steps errored is reported as partial.
 
 How `test` works. It replays each fixture and exits 1 if any output differs from `expected.json`.
-Locally it prints a short diff of what changed. Under `CI` it prints only the source id and the
-top-level keys that differ, so public logs never carry scraped content. Fixtures with no catalogue
+It prints the top-level keys that differ and a short diff of what changed. Fixtures with no catalogue
 entry are reported as orphans, and catalogue sources with no fixture are listed.
 
 After a change that should alter a source's output (the script changed, or the site did and you
 re-recorded), run `npm test -- <id> --update`, read the changed `expected.json`, and commit it to
-the fixtures repository.
-
-### GitHub workflows
-
-Both run on standard GitHub-hosted runners, which are free for public repositories, and build the
-runtime CLI from its private repository. Both need two repository secrets:
-
-| Secret | Grants |
-|---|---|
-| `HONDANA_READ_TOKEN` | Read access to the runtime's repository, to build its CLI. |
-| `FIXTURES_TOKEN` | Read and write access to the fixtures repository. |
-
-The repositories are named in the `repository:` lines of the two workflow files. The fixtures
-repository needs at least one commit, or its checkout fails.
-
-| Workflow | Runs | Does |
-|---|---|---|
-| `test.yml` | On push to `main`, on pull requests and by hand | `npm ci`, `npm run typecheck`, `npm run build`, then `npm test -- --no-build`. Without the secrets (a pull request from a fork) only typecheck and build run, and the replay is skipped with a notice. |
-| `record.yml` | By hand only (Actions > record > Run workflow) | Records fixtures and pushes them to the fixtures repository. Inputs: `ids` (space-separated; empty means every source) and `tor` (default on; installs Tor and retries unreachable sources through it). Its job summary lists source ids and statuses only. |
+the fixtures repository. Commit and push there after every `record` too. `npm run publish-index`
+runs `npm test` and stops if it fails.
 
 ### Testing on a phone
 
@@ -135,7 +122,8 @@ npm run publish-index
 ```
 
 `scripts/publish.sh` stops unless the CLI is found, the working tree is clean and `HEAD` equals
-`origin/main`, so every published index matches a commit. It then runs typecheck and build, signs
+`origin/main`, so every published index matches a commit. It then runs typecheck and build, stops
+unless `fixtures/` exists and every replay test passes, signs
 `dist/index.json` with the CLI (`index sign dist`), verifies the result (`index verify dist`) and
 pushes exactly `dist/`, plus an empty `.nojekyll` file, as one commit to `gh-pages`. Pages updates
 within a minute or two. It prints "nothing changed" and stops if the published files already match.
@@ -144,7 +132,7 @@ The signing key is an ed25519 secret key at `~/.config/hondana/index-signing.key
 it with `index keygen`. Its public half is compiled into the runtime, and the runtime accepts an
 index only if the signature verifies under one of its trusted keys, so whoever holds the key
 controls the code that runs inside every app. That is why the key never leaves the machine: it is
-not a GitHub secret, CI never signs, and GitHub only ever sees the signed result.
+never put on GitHub, and GitHub only ever sees the signed result.
 
 ## Hondana
 

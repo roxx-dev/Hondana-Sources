@@ -4,7 +4,7 @@
 #
 # Signing happens here, on the machine that holds the key (~/.config/hondana/index-signing.key);
 # the key never goes to GitHub. Run from a clean, pushed main so every published index matches a
-# commit: `npm run publish-index`.
+# commit: `npm run publish-index`. The replay tests must pass first.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -29,6 +29,16 @@ fi
 
 npm run -s typecheck
 npm run -s build
+
+# Replay every fixture against the new build, so a script change that breaks a source is never
+# published. After an intended change, refresh the expected output first: npm test -- --update.
+fixtures=${FIXTURES_DIR:-fixtures}
+if [ ! -d "$fixtures" ]; then
+  echo "publish: no fixtures at $fixtures; clone the fixtures repository there (see README, Testing)" >&2
+  exit 1
+fi
+HONDANA="$hondana" FIXTURES_DIR="$fixtures" node scripts/fixtures.mjs test --no-build
+
 "$hondana" index sign dist
 "$hondana" index verify dist
 
