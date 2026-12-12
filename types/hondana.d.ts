@@ -5,8 +5,8 @@
  *
  * Conventions
  * - Field names are camelCase; enum values are the persisted SCREAMING_SNAKE keys below.
- * - Scripts never see or set ids or the owning source on manga, chapters or pages: the runtime
- *   derives ids from URLs.
+ * - Scripts never see ids or the owning source on manga, chapters or pages: the runtime derives
+ *   ids from URLs, unless a script gives an `id` key (`IdKey`) to keep them stable.
  * - Dates are epoch milliseconds; 0 means unknown.
  * - URLs a script returns may be site-relative ("/manga/x/") or absolute.
  */
@@ -41,7 +41,16 @@ declare module "hondana" {
   }
 
   /** What a script returns for a title. Only `url` and `title` are required. */
+  /**
+   * Overrides the id the runtime derives from `url`: a string is hashed (`generate_uid(key)`), a
+   * number is used as the id itself (a non-negative safe integer, e.g. a site's numeric id).
+   * Ids are persisted by hosts, so a key must never change for the same record.
+   */
+  export type IdKey = string | number;
+
   export interface MangaInput {
+    /** Default: derived from `url`. */
+    id?: IdKey;
     url: string;
     title: string;
     altTitle?: string | null;
@@ -70,6 +79,8 @@ declare module "hondana" {
   }
 
   export interface ChapterInput {
+    /** Default: derived from `url`. */
+    id?: IdKey;
     url: string;
     name: string;
     /** Defaults to 0. Use `text.chapterNumber` for labels. */
@@ -89,6 +100,8 @@ declare module "hondana" {
   }
 
   export interface PageInput {
+    /** Default: derived from `url`. */
+    id?: IdKey;
     url: string;
     preview?: string | null;
   }
@@ -198,6 +211,8 @@ declare module "hondana" {
     textChapter(paragraphs: string[]): Error;
     /** The site serves pages only to its own reader. */
     readOnWebsite(url: string): Error;
+    /** The HTTP status of an error thrown by `http.*` for a non-2xx response; null for anything else. */
+    httpStatus(error: unknown): number | null;
   };
 
   // ------------------------------------------------------------------------------------------
@@ -323,6 +338,10 @@ declare module "hondana" {
     parseIso(text: string | null | undefined): number;
     /** Relative labels ("3 days ago", "today", "yesterday") first, then `pattern` (ordinal suffixes removed). What chapter lists usually want. */
     parseChapterDate(pattern: string, text: string | null | undefined): number;
+    /** English-only relative dates that must contain "ago" ("2 hrs ago", "1 yr ago", "5 mins ago"); 0 when unparseable. */
+    parseRelativeEnglish(text: string | null | undefined): number;
+    /** Strict RFC 3339: fractional seconds required when `fractional`, forbidden otherwise; 0 when unparseable. */
+    parseIsoStrict(text: string | null | undefined, fractional: boolean): number;
   };
 
   export const crypto: {
@@ -388,6 +407,17 @@ declare module "hondana" {
    * and return its completion value converted to JSON. `prelude` is evaluated first (e.g. stubs for
    * `window`/`document`). Throws on timeout (default 2000 ms) or error.
    */
+  /** Pages packed in a remote ZIP archive, read with ranged requests and unpacked into the host's cache. */
+  export const archive: {
+    /** The archive's images in natural name order, as pages whose URLs `zipPageFile` understands. */
+    zipImages(url: string, headers?: Record<string, string>): Promise<PageInput[]>;
+    /**
+     * A local file URL for a page from `zipImages`, unpacking it on first use (other URLs pass
+     * through). Throws `unsupported` when the host has no cache directory.
+     */
+    zipPageFile(pageUrl: string, headers?: Record<string, string>): Promise<string>;
+  };
+
   export const sandbox: {
     evaluate(code: string, options?: { prelude?: string; timeoutMs?: number }): unknown;
   };
