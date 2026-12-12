@@ -1,0 +1,14 @@
+[
+  { "id": "fropi", "title": "Fropi", "domain": "fropi.net", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/fropi.js" },
+  { "id": "manga-town", "title": "Manga Town", "domain": "www.mangatown.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/mangatown.js" },
+  { "id": "manga-geko", "title": "Manga Geko", "domain": "www.mgeko.cc", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/mangageko.js" },
+  { "id": "manga-katana", "title": "Manga Katana", "domain": "mangakatana.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/mangakatana.js" },
+  { "id": "kdt-scans", "title": "KDT Scans", "domain": "silentquill.net", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/kdtscans.js" },
+  { "id": "read-comics-online", "title": "Read Comics Online", "domain": "readcomicsonline.ru", "locale": "en", "nsfw": false, "status": "challenge", "engine": "site", "kind": "MMRCMS engine", "script": "sites/readcomicsonline.js" },
+  { "id": "manga-k", "title": "Manga K", "domain": "mangak.io", "locale": "en", "nsfw": false, "status": "live", "engine": "mangak", "kind": "MangaK engine", "script": "engines/mangak.js" },
+  { "id": "toon-top", "title": "Toon Top", "domain": "toontop.io", "locale": "en", "nsfw": true, "status": "live", "engine": "mangak", "kind": "MangaK engine", "script": "engines/mangak.js" },
+  { "id": "manga-kakalot", "title": "Manga Kakalot", "domain": "www.mangagoku.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangagoku", "kind": "web scraper", "script": "engines/mangagoku.js" },
+  { "id": "manga-nato", "title": "Manga Nato", "domain": "www.saiyanmanga.com", "locale": "en", "nsfw": false, "status": "challenge", "engine": "mangagoku", "kind": "web scraper", "script": "engines/mangagoku.js" },
+  { "id": "manga-park", "title": "Manga Park", "domain": "mangapark.cc", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/mangaparkcc.js" },
+  { "id": "comizy", "title": "Comizy", "domain": "comizy.io", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/comizy.js" }
+]
