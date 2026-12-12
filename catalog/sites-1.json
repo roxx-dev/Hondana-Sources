@@ -1,0 +1,28 @@
+[
+  { "id": "x-comic", "title": "X Comic", "domain": "comik.to", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/x-comic.js" },
+  { "id": "manga-dex", "title": "Manga Dex", "domain": "api.mangadex.org", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "JSON API", "script": "sites/manga-dex.js" },
+  { "id": "nami-comi", "title": "Nami Comi", "domain": "api.namicomi.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "official platform", "script": "sites/nami-comi.js" },
+  { "id": "comic-book-plus", "title": "Comic Book Plus", "domain": "comicbookplus.com", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/comic-book-plus.js" },
+  { "id": "manga-fox", "title": "Manga Fox", "domain": "fanfox.net", "locale": "en", "nsfw": false, "status": "live", "engine": "site", "kind": "web scraper", "script": "sites/manga-fox.js" },
+  { "id": "hentai-nexus", "title": "Hentai Nexus", "domain": "hentainexus.com", "locale": "en", "nsfw": true, "status": "live", "engine": "site", "kind": "Gallery engine", "script": "sites/hentai-nexus.js" },
+  {
+    "id": "manga-dass", "title": "Manga Dass", "domain": "mangadass.com", "locale": "en", "nsfw": true, "status": "blocked",
+    "engine": "manga18fx", "kind": "web scraper", "script": "engines/manga18fx.js",
+    "params": { "mangaDir": "manga", "genreDir": "manga-genre", "listPath": "/manga", "sorts": ["UPDATED", "POPULARITY", "ALPHABETICAL", "RATING"], "completed": true, "rawPath": "/raw-manhwa" }
+  },
+  {
+    "id": "manga-dna", "title": "Manga DNA", "domain": "mangadna.com", "locale": "en", "nsfw": true, "status": "blocked",
+    "engine": "manga18fx", "kind": "web scraper", "script": "engines/manga18fx.js",
+    "params": { "mangaDir": "manga", "genreDir": "manga-genre", "listPath": "/manga", "sorts": ["UPDATED", "POPULARITY", "ALPHABETICAL", "RATING"], "completed": false, "rawPath": "/manhwa-raw" }
+  },
+  {
+    "id": "manga-18-fx", "title": "Manga 18 FX", "domain": "manga18fx.com", "locale": "en", "nsfw": true, "status": "blocked",
+    "engine": "manga18fx", "kind": "web scraper", "script": "engines/manga18fx.js",
+    "params": { "mangaDir": "manga", "genreDir": "manga-genre", "listPath": "/", "sorts": ["UPDATED", "POPULARITY"], "popularPath": "/hot-manga", "completed": false, "rawPath": "/manhwa-raw" }
+  },
+  {
+    "id": "manhwa-18", "title": "Manhwa 18", "domain": "manhwa18.cc", "locale": "en", "nsfw": true, "status": "blocked",
+    "engine": "manga18fx", "kind": "web scraper", "script": "engines/manga18fx.js",
+    "params": { "mangaDir": "webtoon", "genreDir": "webtoon-genre", "listPath": "/webtoons", "sorts": ["UPDATED", "POPULARITY", "ALPHABETICAL", "RATING"], "completed": true, "rawPath": "/raw" }
+  }
+]
