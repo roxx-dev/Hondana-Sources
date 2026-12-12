@@ -15,7 +15,7 @@ import {
 import { boolOf, get, intOf, isObject, nonEmptyStr, numOf, objects, strings, strOf } from "../lib/json";
 import { formatNumberF64, parseInt32, queryText, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
-import { PAGE_FETCH_LIMIT } from "../lib/async";
+import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
 
 /**
  * chikari.moe: a JSON API aggregator. Several groups can share a chapter number; the API picks
@@ -78,12 +78,9 @@ export default defineSource((ctx) => {
     const step = rows.length;
     const total = Math.max(intOf(first, "total") ?? 0, 0);
     if (step > 0 && step < total) {
-      const paths: string[] = [];
-      for (let k = 1; k < 50 && k * step < total; k++) paths.push(path(k * step));
-      for (let i = 0; i < paths.length; i += PAGE_FETCH_LIMIT) {
-        const roots = await Promise.all(paths.slice(i, i + PAGE_FETCH_LIMIT).map((p) => get_(p)));
-        for (const root of roots) rows.push(...objects(get(root, "items")));
-      }
+      const tasks: (() => Promise<unknown>)[] = [];
+      for (let k = 1; k < 50 && k * step < total; k++) tasks.push(() => get_(path(k * step)));
+      for (const root of await chunked(tasks, PAGE_FETCH_LIMIT)) rows.push(...objects(get(root, "items")));
     }
 
     const seen = new Set<string>();

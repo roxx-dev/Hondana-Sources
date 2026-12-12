@@ -13,7 +13,7 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
+import { get, idKey, intOf, numOf, objects, strOf } from "../../lib/json";
 import { chunked, PAGE_FETCH_LIMIT } from "../../lib/async";
 import { formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
 import { seriesSlugIn, urlEncode } from "../../lib/url";

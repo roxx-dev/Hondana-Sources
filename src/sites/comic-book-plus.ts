@@ -1,21 +1,19 @@
 import {
   dates,
   defineSource,
-  errors,
   html,
   http,
   type ChapterInput,
   type Document,
-  type Element,
   type FilterOptions,
   type MangaInput,
   type PageInput,
   type Tag,
 } from "hondana";
-import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
+import { PAGE_FETCH_LIMIT, chunked, joinAll } from "../lib/async";
 import { nonEmpty, parseF32, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 
 /**
  * Comic Book Plus: public-domain comics. A series is a category (`/?cid=N`), each book (`/?dlid=N`)
@@ -123,8 +121,7 @@ export default defineSource((ctx) => {
     if (cached !== undefined && Date.now() - cached.at < LATEST_TTL_MS) return cached.series;
     const domain = ctx.domain();
     const url = `https://${domain}/?cbplus=latestuploads_l_s_${sitePage}`;
-    const page = await http.getText(url);
-    const doc = html.parse(page, url);
+    const doc = await fetchDoc(url);
     const seen = new Set<string>();
     const series: MangaInput[] = [];
     for (const block of doc.select("div.cbpLtableleft, div.cbpLtableright")) {
@@ -150,8 +147,7 @@ export default defineSource((ctx) => {
     if (cached !== undefined) return cached;
     const domain = ctx.domain();
     const url = `https://${domain}/?cid=${section}`;
-    const page = await http.getText(url);
-    const doc = html.parse(page, url);
+    const doc = await fetchDoc(url);
     const seen = new Set<string>();
     const titles: MangaInput[] = [];
     for (const block of doc.select("h2.cathead + table.f")) {
@@ -194,13 +190,9 @@ export default defineSource((ctx) => {
     const pageUrl = (n: number) => `https://${domain}/?cbplus=${slug}_l_n_${n}`;
     const [firstTitles, last] = await categoryPage(pageUrl(0));
     const all = [...firstTitles];
-    const urls: string[] = [];
-    for (let n = 1; n <= Math.min(last, 100); n++) urls.push(pageUrl(n));
-    const results = await settleChunked(
-      urls.map((u) => () => categoryPage(u)),
-      PAGE_FETCH_LIMIT,
-    );
-    for (const r of results) all.push(...unwrap(r)[0]);
+    const tasks: (() => Promise<[MangaInput[], number]>)[] = [];
+    for (let n = 1; n <= Math.min(last, 100); n++) tasks.push(() => categoryPage(pageUrl(n)));
+    for (const [found] of await chunked(tasks, PAGE_FETCH_LIMIT)) all.push(...found);
     const seen = new Set<string>();
     const unique = all.filter((m) => {
       if (seen.has(m.url)) return false;
@@ -213,8 +205,7 @@ export default defineSource((ctx) => {
 
   /** One category page's series and the highest page number it links to. */
   async function categoryPage(url: string): Promise<[MangaInput[], number]> {
-    const page = await http.getText(url);
-    const doc = html.parse(page, url);
+    const doc = await fetchDoc(url);
     const domain = ctx.domain();
     const found: MangaInput[] = [];
     for (const table of doc.select("table.a")) {
@@ -260,17 +251,14 @@ export default defineSource((ctx) => {
       const base = async (): Promise<MangaInput[]> => {
         const head = tags[0];
         if (head !== undefined) return titles(head.id);
-        const sections = await settleAll(SECTIONS.map(([id]) => index(id)));
-        const all: MangaInput[] = [];
-        for (const s of sections) all.push(...unwrap(s));
-        return all;
+        return (await joinAll(SECTIONS.map(([id]) => index(id)))).flat();
       };
       const narrowingTags = [...tags.slice(1), ...filter.tagsExclude];
-      const [baseResult, ...narrowing] = await settleAll<MangaInput[]>([base(), ...narrowingTags.map((t) => titles(t.id))]);
-      let result = unwrap(baseResult as NonNullable<typeof baseResult>);
+      const [baseResult, ...narrowing] = await joinAll([base(), ...narrowingTags.map((t) => titles(t.id))]);
+      let result = baseResult as MangaInput[];
       const kept = Math.max(tags.length - 1, 0);
-      narrowing.forEach((settled, i) => {
-        const urls = new Set(unwrap(settled).map((m) => m.url));
+      narrowing.forEach((list, i) => {
+        const urls = new Set(list.map((m) => m.url));
         result = result.filter((m) => urls.has(m.url) === i < kept);
       });
       if (query !== "") result = result.filter((m) => m.title.toLowerCase().includes(query));
@@ -369,8 +357,7 @@ export default defineSource((ctx) => {
     async getFilterOptions(): Promise<FilterOptions> {
       const tags: Tag[] = SECTIONS.map(([id, title]) => ({ id, title }));
       const url = `https://${ctx.domain()}/?cbplus=categories`;
-      const page = await http.getText(url);
-      const doc = html.parse(page, url);
+      const doc = await fetchDoc(url);
       for (const a of doc.select("a.ya[href^=/?cbplus=]")) {
         const slug = a.attr("href").replace(/^(\/\?cbplus=)+/, "");
         if (slug === "" || !/^[A-Za-z0-9]+$/.test(slug)) continue;

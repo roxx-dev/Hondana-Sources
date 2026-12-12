@@ -15,8 +15,8 @@ import {
 import { get, idKey, intOf, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
-import { formatNumber, nonEmpty, toTitleCase, trimNonEmpty, uniqueBy } from "../lib/text";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
+import { formatNumber, nonEmpty, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /** LikeManga (mgread.io), WordPress "Init Manga" theme: HTML lists, JSON search/details/chapters. */
@@ -127,7 +127,7 @@ export default defineSource((ctx) => {
       const domain = ctx.domain();
       let url = `https://${domain}/${listing}/`;
       if (page > 1) url += `page/${page}/`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const out: MangaInput[] = [];
       for (const card of doc.select("div.manga-item-grid")) {
         const a = card.first("h2 a");
@@ -173,7 +173,7 @@ export default defineSource((ctx) => {
       const classList = Array.isArray(classes) && classes.every((c) => typeof c === "string") ? (classes as string[]) : [];
       const genreSlugs = classList.filter((c) => c.startsWith("genre-")).map((c) => c.slice("genre-".length));
       const tags = uniqueBy(
-        genreSlugs.map((s) => ({ id: s, title: toTitleCase(s.replace(/-/g, " ")) })),
+        genreSlugs.map((s) => ({ id: s, title: text.titleCase(s.replace(/-/g, " ")) })),
         (t) => t.id,
       );
       const rendered = (key: string): string | undefined => {
@@ -232,7 +232,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // Lazy images carry `data-original-src`.
       const pages: string[] = [];
       for (const img of doc.select("#chapter-content img")) {

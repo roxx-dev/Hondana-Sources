@@ -15,6 +15,7 @@ import {
 } from "hondana";
 import { charCount, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
 import { slugAfter, urlEncode } from "../../lib/url";
+import { fetchDoc } from "../../lib/dom";
 
 /**
  * pornhwa.me and pornhwa.pro: the same static site, differing in their series path and paging.
@@ -234,8 +235,7 @@ export default defineSource((ctx) => {
 
     async getPages(chapter) {
       const url = ctx.absoluteUrl(chapter.url);
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       // .me classes reader images; .pro doesn't.
       let imgs = doc.select("img.chapter-img");
       if (imgs.length === 0) imgs = doc.select("img[data-src]");

@@ -10,12 +10,11 @@ import {
   type Manga,
   type MangaInput,
   type MangaState,
-  type Tag,
 } from "hondana";
 import { strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, ownTextOpt, textOpt } from "../lib/dom";
-import { toTitleCase, trimNonEmpty, uniqueBy } from "../lib/text";
+import { attrOpt, linkTags, ownTextOpt, textOpt } from "../lib/dom";
+import { trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -120,13 +119,7 @@ export default defineSource((ctx) => {
         .find((r) => (textOpt(r.first("div.strong")) ?? "").startsWith(label));
       return r?.first("div.col-8") ?? null;
     };
-    const tags: Tag[] = [];
-    for (const a of row("Genre")?.select("a[href^=/genre/]") ?? []) {
-      const key = text.lastPathSegment(a.attr("href"));
-      const title = textOpt(a);
-      if (key === "" || title === undefined) continue;
-      tags.push({ id: key, title });
-    }
+    const tags = linkTags(row("Genre")?.select("a[href^=/genre/]") ?? []);
     const authors = (row("Author")?.select("a") ?? []).map(textOpt).filter((t): t is string => t !== undefined);
     const status = textOpt(row("Status"));
     return {
@@ -189,7 +182,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       return {
-        availableTags: GENRES.map((g) => ({ id: g, title: toTitleCase(g.replace(/\+/g, " ")) })),
+        availableTags: GENRES.map((g) => ({ id: g, title: text.titleCase(g.replace(/\+/g, " ")) })),
         availableStates: STATES,
         availableContentTypes: TYPES,
       };

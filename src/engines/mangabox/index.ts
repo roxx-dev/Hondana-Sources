@@ -21,6 +21,7 @@ import { get, isObject, numOf, strOf } from "../../lib/json";
 import { type RelativeStyle, parseRelativeWith, startOfToday } from "../../lib/dates";
 import { afterLast, nonEmpty, removeOrdinalSuffixes, replaceAll, uniqueBy } from "../../lib/text";
 import { urlEncode } from "../../lib/url";
+import { fetchDoc } from "../../lib/dom";
 
 /** The redesigned Mangakakalot/Natomanga engine: /genre/ listings plus a JSON chapter API. No per-site settings. */
 
@@ -254,8 +255,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions(): Promise<FilterOptions> {
       const url = `https://${ctx.domain()}`;
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       const tags: Tag[] = [];
       doc.select("td a[href*='/genre/']").slice(1).forEach((a) => {
         const href = a.attr("href");

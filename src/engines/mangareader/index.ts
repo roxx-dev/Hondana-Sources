@@ -18,8 +18,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
+import { chapterParagraphs } from "../../lib/chapters";
 import { balancedSlice, charCount, nonEmpty, parseF32, replaceAll, trimSpaces, uniqueBy } from "../../lib/text";
 import { urlEncode } from "../../lib/url";
+import { fetchDoc } from "../../lib/dom";
 
 /**
  * MangaReader (Themesia) theme.
@@ -117,17 +119,6 @@ function readerScriptImages(doc: Document): string[] | undefined {
     return images;
   }
   return undefined;
-}
-
-/** A novel chapter's prose: the `<p>` texts, or the whole text; undefined below 200 characters. */
-function chapterParagraphs(root: Element): string[] | undefined {
-  let paragraphs = root.select("p").map((p) => p.text()).filter((t) => t !== "");
-  if (paragraphs.length === 0) {
-    const whole = root.text();
-    if (whole !== "") paragraphs = [whole];
-  }
-  const total = paragraphs.reduce((n, p) => n + charCount(p), 0);
-  return total >= 200 ? paragraphs : undefined;
 }
 
 export default defineSource((ctx) => {
@@ -261,8 +252,7 @@ export default defineSource((ctx) => {
 
     async getPages(chapter) {
       const fullUrl = ctx.absoluteUrl(chapter.url);
-      const body = await http.getText(fullUrl);
-      const doc = html.parse(body, fullUrl);
+      const doc = await fetchDoc(fullUrl);
 
       const scripted = readerScriptImages(doc);
       if (scripted !== undefined && scripted.length > 0) return scripted.map((u): PageInput => ({ url: u }));
@@ -290,8 +280,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions(): Promise<FilterOptions> {
       const url = `https://${ctx.domain()}${listPath}/`;
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       const tags: Tag[] = [];
       for (const li of doc.select("ul.genrez > li")) {
         const key = nonEmpty(li.first("input")?.attr("value"));

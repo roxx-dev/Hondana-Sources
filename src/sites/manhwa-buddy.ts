@@ -1,4 +1,4 @@
-import { defineSource, text, type ChapterInput, type Document, type Element, type MangaInput, type Tag } from "hondana";
+import { defineSource, text, type ChapterInput, type Document, type MangaInput, type Tag } from "hondana";
 import { fetchDoc, textOpt } from "../lib/dom";
 import { parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";

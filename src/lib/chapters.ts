@@ -1,7 +1,7 @@
 /** Chapter and page list builders: ports of the Rust `SourceContext` helpers. */
-import { errors, type ChapterInput, type PageInput } from "hondana";
+import { errors, type ChapterInput, type Element, type PageInput } from "hondana";
 import { toAbsoluteUrl } from "./url";
-import { uniqueBy } from "./text";
+import { charCount, uniqueBy } from "./text";
 
 export interface ChapterRow {
   url: string;
@@ -39,4 +39,18 @@ export function requirePages(urls: string[], chapterUrl: string, domain: string)
   const unique = uniqueBy(urls, (u) => u);
   if (unique.length === 0) throw noImages(chapterUrl, domain);
   return unique.map((url) => ({ url }));
+}
+
+/**
+ * A text chapter's paragraphs: the `<p>` texts of `root`, or its whole text when it has none. Undefined
+ * unless there are at least 200 characters (anything shorter is a chapter that failed to load, not prose).
+ */
+export function chapterParagraphs(root: Element): string[] | undefined {
+  let paragraphs = root.select("p").map((p) => p.text()).filter((t) => t !== "");
+  if (paragraphs.length === 0) {
+    const whole = root.text();
+    if (whole !== "") paragraphs = [whole];
+  }
+  const total = paragraphs.reduce((n, p) => n + charCount(p), 0);
+  return total >= 200 ? paragraphs : undefined;
 }

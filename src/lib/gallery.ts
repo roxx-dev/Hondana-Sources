@@ -60,7 +60,7 @@ export function pageCount(label: string): number | undefined {
 }
 
 /** "<gallery>/<n>/"; the chapter URL is page 1. */
-export function pagePaths(chapterUrl: string, total: number): string[] {
+function pagePaths(chapterUrl: string, total: number): string[] {
   const segments = chapterUrl.replace(/^\/+|\/+$/g, "").split("/");
   const base = segments.slice(0, segments.length - 1).join("/");
   const out: string[] = [];

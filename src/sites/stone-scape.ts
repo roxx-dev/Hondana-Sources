@@ -10,9 +10,9 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { PAGE_FETCH_LIMIT, settleAll, settleChunked } from "../lib/async";
+import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
 import { noImages } from "../lib/chapters";
-import { get, intOf, nonEmptyStr, objects, strings } from "../lib/json";
+import { get, intOf, isObject, nonEmptyStr, objects, strings } from "../lib/json";
 import { cmpStr, formatNumber, parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -114,12 +114,9 @@ export default defineSource((ctx) => {
         http.getJson(`${root}/api/series/by-slug/${slug}`),
         http.getJson(`${root}/api/series/by-slug/${slug}/chapters`),
       ]);
-      if (!chaptersRoot!.ok) throw chaptersRoot!.error;
-      const chaptersJson = chaptersRoot!.value;
-      const details =
-        info!.ok && typeof info!.value === "object" && info!.value !== null && !Array.isArray(info!.value)
-          ? mangaFrom(info!.value, ctx.domain())
-          : null;
+      const chaptersJson = unwrap(chaptersRoot as NonNullable<typeof chaptersRoot>);
+      const infoJson = info !== undefined && info.ok ? info.value : undefined;
+      const details = isObject(infoJson) ? mangaFrom(infoJson, ctx.domain()) : null;
 
       const entries = objects(get(chaptersJson, "chapters")).filter((e) => get(e, "locked") !== true);
       const chapters: ChapterInput[] = [];
@@ -180,7 +177,7 @@ export default defineSource((ctx) => {
       // (its first 10 pages: page 1 with the genres, then the rest together).
       const pageUrl = (page: number) => `${root}/api/series?page=${page}&limit=${CATALOGUE_PAGE}&contentType=manhwa`;
       const [genres, first] = await settleAll<unknown>([http.getJson(`${root}/api/genres`), http.getJson(pageUrl(1))]);
-      if (!genres!.ok) throw genres!.error;
+      const genresJson = unwrap(genres as NonNullable<typeof genres>);
       const used = new Set<string>();
       const addUsed = (series: unknown) => {
         for (const m of objects(get(series, "data"))) for (const g of strings(get(m, "genres")) ?? []) used.add(g);
@@ -196,7 +193,7 @@ export default defineSource((ctx) => {
         }
       }
       const tags: Tag[] = [];
-      for (const g of objects(get(genres!.value, "genres"))) {
+      for (const g of objects(get(genresJson, "genres"))) {
         const slug = get(g, "slug");
         const label = get(g, "label");
         if (typeof slug !== "string" || typeof label !== "string") continue;

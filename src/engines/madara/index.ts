@@ -28,12 +28,14 @@ import {
   type SourceContext,
   type Tag,
 } from "hondana";
+import { chapterParagraphs } from "../../lib/chapters";
 import { errorKind } from "../../lib/errors";
 import { isObject } from "../../lib/json";
 import { parseF32, parseUsize, sliceBetween, uniqueBy } from "../../lib/text";
 import { urlEncode } from "../../lib/url";
 import { DEX_CAPABILITIES, DEX_CONTENT_TYPES, DEX_SORT_ORDERS, DEX_STATES, createDexSession } from "./dex";
 import { ZIN_STATES, loadChapters as loadZinChapters, zinStatusSlug } from "./zinmanga";
+import { fetchDoc } from "../../lib/dom";
 
 const SELECT_STATE =
   "div.post-content_item:contains(Status), div.post-content_item:contains(Statut), " +
@@ -183,17 +185,6 @@ function pageUrlsFromDecrypted(decrypted: string): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s !== "");
-}
-
-/** A novel chapter's prose: the `<p>` texts, or the whole text; `undefined` below 200 characters. */
-function chapterParagraphs(root: Element): string[] | undefined {
-  let paragraphs = root.select("p").map((p) => nonEmpty(p.text())).filter((t): t is string => t !== undefined);
-  if (paragraphs.length === 0) {
-    const whole = nonEmpty(root.text());
-    if (whole !== undefined) paragraphs = [whole];
-  }
-  const total = paragraphs.reduce((n, p) => n + Array.from(p).length, 0);
-  return total >= 200 ? paragraphs : undefined;
 }
 
 /** Whether `filter` is the empty filter (Rust `ListFilter::default()`). */
@@ -464,7 +455,7 @@ export default defineSource((ctx: SourceContext) => {
   async function searchPageListsNothing(order: SortOrder): Promise<boolean> {
     const url = searchUrl(0, order, EMPTY_FILTER);
     try {
-      return parseMangaList(html.parse(await http.getText(url), url)).length === 0;
+      return parseMangaList(await fetchDoc(url)).length === 0;
     } catch (_) {
       return true;
     }
@@ -892,14 +883,14 @@ export default defineSource((ctx: SourceContext) => {
     // The mbk theme shows its genre block only on genre pages.
     const page = s.mbkTheme ? "manga-genre/romance/" : s.listUrl;
     const url = `https://${ctx.domain()}/${page}`;
-    const tags = listingTags(html.parse(await http.getText(url), url));
+    const tags = listingTags(await fetchDoc(url));
     if (tags.length >= 10 || s.plainListing) return tags;
     // Few or no genre links on the catalogue (sleepytranslations.com, hentaixyuri.com): the search
     // form lists them all.
     const searchPage = `https://${ctx.domain()}/?s=&post_type=wp-manga`;
     let doc: Document;
     try {
-      doc = html.parse(await http.getText(searchPage), searchPage);
+      doc = await fetchDoc(searchPage);
     } catch (_) {
       return tags;
     }
@@ -1064,7 +1055,7 @@ export default defineSource((ctx: SourceContext) => {
     async getDetails(manga): Promise<MangaInput> {
       const domain = ctx.domain();
       const pageUrl = ctx.absoluteUrl(manga.url);
-      const doc = html.parse(await http.getText(pageUrl), pageUrl);
+      const doc = await fetchDoc(pageUrl);
 
       const needsAsync = !doc.exists(SELECT_TEST_ASYNC);
       const href = attrOpt(doc.first("head meta[property='og:url']"), "content") ?? manga.url;

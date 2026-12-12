@@ -16,7 +16,7 @@ import {
 } from "hondana";
 import { parseF32, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
-import { textOpt } from "../../lib/dom";
+import { fetchDoc, textOpt } from "../../lib/dom";
 
 /**
  * Manga18Fx's custom (non-WordPress) theme, shared by MangaDass, MangaDNA, Manga18Fx and Manhwa18.cc.
@@ -232,8 +232,7 @@ export default defineSource((ctx) => {
 
     async getDetails(manga) {
       const url = toAbsoluteUrl(manga.url, ctx.domain());
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       const item = (label: string) =>
         textOpt(doc.first(`div.post-content_item:contains(${label}) .summary-content`));
       const tags = doc
@@ -292,8 +291,7 @@ export default defineSource((ctx) => {
 
     async getPages(chapter) {
       const url = toAbsoluteUrl(chapter.url, ctx.domain());
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       const urls: string[] = [];
       for (const img of doc.select("div.read-content img")) {
         const src = img.imageSrc();
@@ -304,8 +302,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions(): Promise<FilterOptions> {
       const url = `https://${ctx.domain()}/`;
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       let tags: Tag[] = doc
         .select(`a[href*='/${site.genreDir}/']`)
         .map(tagOf)

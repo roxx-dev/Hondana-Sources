@@ -1,5 +1,5 @@
-import { dates, defineSource, text, type ChapterInput, type Document, type Element, type MangaInput, type Tag } from "hondana";
-import { fetchDoc, linkTag, textOpt } from "../lib/dom";
+import { dates, defineSource, text, type ChapterInput, type Document, type MangaInput, type Tag } from "hondana";
+import { fetchDoc, linkTags, textOpt } from "../lib/dom";
 import { parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -103,11 +103,7 @@ export default defineSource((ctx) => {
       for (const name of [value("Written By:"), value("Illustrated By:")]) {
         if (name !== undefined && !authors.includes(name)) authors.push(name);
       }
-      const tags: Tag[] = [];
-      for (const a of doc.select("div.series_sub_genre_list a")) {
-        const t = linkTag(a);
-        if (t !== null) tags.push(t);
-      }
+      const tags = linkTags(doc.select("div.series_sub_genre_list a"));
 
       const seen = new Set<string>();
       const chapters: ChapterInput[] = [];

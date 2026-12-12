@@ -1,5 +1,5 @@
 /** HTML reads: ports of the Rust `html` helpers (`text_opt`, `attr_opt`, …) and tag builders. */
-import { html, http, text, type Document, type Tag } from "hondana";
+import { html, http, text, type Document, type Element, type Tag } from "hondana";
 
 /** Element text, or undefined when there is no element or no text (`El::text_opt`). */
 export function textOpt(el: { text(): string } | null | undefined): string | undefined {
@@ -29,6 +29,11 @@ export function linkTag(a: { attr(name: string): string; text(): string }): Tag 
   if (key === "") return null;
   const title = a.text();
   return title === "" ? null : { id: key, title };
+}
+
+/** `linkTag` of each link, skipping the ones that give none. */
+export function linkTags(links: Element[]): Tag[] {
+  return links.flatMap((a) => linkTag(a) ?? []);
 }
 
 /** `html.parse` of a fetched page with the requested URL as its base (what `Html::parse(&body, &url)` did). */

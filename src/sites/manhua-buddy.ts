@@ -13,7 +13,7 @@ import {
   type Tag,
 } from "hondana";
 import { chaptersOldestFirst, noImages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, linkTags, textOpt } from "../lib/dom";
 import { cmpStr, parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -108,13 +108,7 @@ export default defineSource((ctx) => {
     const line = (label: string) =>
       doc.select("div.manga-info div.line").find((e) => e.text().startsWith(label))?.first("span.line-content") ?? null;
 
-    const tags: Tag[] = [];
-    for (const a of line("Genres")?.select("a[href*=/genre/]") ?? []) {
-      const key = text.lastPathSegment(a.attr("href"));
-      const name = a.text();
-      if (key === "" || name === "") continue;
-      tags.push({ id: key, title: name });
-    }
+    const tags = linkTags(line("Genres")?.select("a[href*=/genre/]") ?? []);
     const authors = (line("Authors")?.select("a") ?? []).map((a) => textOpt(a)).filter((t): t is string => t !== undefined);
     const descEl = doc.first("div.desc");
     const description = descEl ? cleanDescription(textWithoutH2(descEl.innerHtml())) : null;
@@ -162,14 +156,14 @@ export default defineSource((ctx) => {
 
     async getDetails(manga) {
       const url = toAbsoluteUrl(manga.url, ctx.domain());
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       return parseDetails(doc, manga);
     },
 
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // Paths keep the title's spaces ("…/manga/Nine Peaks/chapter-174/0.jpg").
       const srcs = doc
         .select("img[src*=/images/manga/]")
@@ -182,7 +176,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/genres`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const seen = new Set<string>();
       const tags: Tag[] = [];
       for (const a of doc.select("ul.list-tags a[href*=/genre/]")) {

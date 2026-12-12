@@ -15,7 +15,7 @@ import {
 } from "hondana";
 import { get, intOf, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 import { formatNumber, trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -223,7 +223,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/genres`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       return {
         availableTags: uniqueBy(genreTags(doc), (t) => t.id),
         availableStates: STATES,

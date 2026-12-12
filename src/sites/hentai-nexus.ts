@@ -3,16 +3,14 @@ import {
   dates,
   defineSource,
   errors,
-  html,
   http,
   text,
-  type Element,
   type FilterOptions,
   type Tag,
 } from "hondana";
 import { capitalized, uniqueBy } from "../lib/text";
 import { percentDecodeStrict, toAbsoluteUrl, urlEncode } from "../lib/url";
-import { textOpt } from "../lib/dom";
+import { fetchDoc, textOpt } from "../lib/dom";
 import { cleanTitle, galleryAdults, type GalleryConfig } from "../lib/gallery";
 
 /**
@@ -144,8 +142,7 @@ export default defineSource((ctx) => {
   async function readerImages(readerPath: string): Promise<string[]> {
     if (cache !== null && cache.path === readerPath && cache.images.length > 0) return cache.images;
     const url = toAbsoluteUrl(readerPath, ctx.domain());
-    const page = await http.getText(url);
-    const doc = html.parse(page, url);
+    const doc = await fetchDoc(url);
     const scripts = doc.select("script:not([src])").map((s) => s.data());
     for (const data of scripts) {
       const start = data.indexOf('initReader("');
@@ -193,8 +190,7 @@ export default defineSource((ctx) => {
 
     async getDetails(manga) {
       const url = toAbsoluteUrl(manga.url, ctx.domain());
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
 
       const tags: Tag[] = [];
       for (const a of doc.select(`${CONFIG.selectTag} span.tag a`)) {

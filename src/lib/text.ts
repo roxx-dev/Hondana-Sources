@@ -64,18 +64,6 @@ export function capitalized(s: string): string {
   return out;
 }
 
-/** Words split on single spaces; first letter upper-cased, the rest lower-cased (`text::to_title_case`). */
-export function toTitleCase(s: string): string {
-  return s
-    .split(" ")
-    .filter((w) => w !== "")
-    .map((w) => {
-      const [first, ...rest] = [...w];
-      return first === undefined ? "" : first.toUpperCase() + rest.join("").toLowerCase();
-    })
-    .join(" ");
-}
-
 /** `s` with its first character upper-cased (`text::capitalize_first`). */
 export function capitalizeFirst(s: string): string {
   const cs = Array.from(s);

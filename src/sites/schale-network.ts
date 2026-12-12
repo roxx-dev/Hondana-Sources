@@ -15,7 +15,7 @@ import {
 import { noImages } from "../lib/chapters";
 import { arrOf, get, intOf } from "../lib/json";
 import { capitalized, cmpStr, trimSpaces, uniqueBy } from "../lib/text";
-import { hostOf, toAbsoluteUrl, urlEncode } from "../lib/url";
+import { hostOf, urlEncode } from "../lib/url";
 
 /**
  * SchaleNetwork (niyaniya.moe): a JSON API. Reading needs the site's `crt` token, issued after a check

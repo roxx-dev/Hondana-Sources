@@ -3,7 +3,7 @@ import { dates, http, type ChapterInput, type MangaState, type SourceContext } f
 import { get, numOf, strOf } from "../../lib/json";
 import { formatNumber } from "../../lib/text";
 import { pathOf } from "../../lib/url";
-import { PAGE_FETCH_LIMIT } from "../../lib/async";
+import { PAGE_FETCH_LIMIT, chunked } from "../../lib/async";
 
 /** Pages fetched together (Rust `PAGE_FETCH_LIMIT`). */
 
@@ -37,12 +37,9 @@ export async function loadChapters(ctx: SourceContext, mangaUrl: string): Promis
   const first = await fetchPage(1);
   const rows = [...first.rows];
   // The first answer gives the page count: fetch the rest together.
-  const rest: number[] = [];
-  for (let n = 2; n <= Math.min(first.last, 100); n++) rest.push(n);
-  for (let i = 0; i < rest.length; i += PAGE_FETCH_LIMIT) {
-    const chunk = await Promise.all(rest.slice(i, i + PAGE_FETCH_LIMIT).map(fetchPage));
-    for (const page of chunk) rows.push(...page.rows);
-  }
+  const rest: (() => ReturnType<typeof fetchPage>)[] = [];
+  for (let n = 2; n <= Math.min(first.last, 100); n++) rest.push(() => fetchPage(n));
+  for (const page of await chunked(rest, PAGE_FETCH_LIMIT)) rows.push(...page.rows);
 
   const seen = new Set<string>();
   const out: ChapterInput[] = [];

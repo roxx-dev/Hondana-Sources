@@ -10,7 +10,7 @@ import {
   type Tag,
 } from "hondana";
 import { chaptersOldestFirst, noImages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 import { parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -103,14 +103,14 @@ export default defineSource((ctx) => {
         // Top matches only, one page.
         if (page !== 1) return [];
         const url = `https://${domain}/search.php?manga=${urlEncode(query)}`;
-        const doc = html.parse(await http.getText(url), url);
+        const doc = await fetchDoc(url);
         return parseCards(doc.select("a[href^=/manga/]"));
       }
 
       // Latest updates can't be filtered; filtered lists use the browse form.
       if (order === "UPDATED" && filter.tags.length === 0 && filter.states.length === 0) {
         const url = `https://${domain}/lastupdates.php?list=${page}`;
-        const doc = html.parse(await http.getText(url), url);
+        const doc = await fetchDoc(url);
         return parseCards(doc.select("div.updates-element div.thumb a[href^=/manga/]"));
       }
 
@@ -129,7 +129,7 @@ export default defineSource((ctx) => {
 
     async getDetails(manga) {
       const url = toAbsoluteUrl(manga.url, ctx.domain());
-      const doc: Document = html.parse(await http.getText(url), url);
+      const doc: Document = await fetchDoc(url);
 
       const info = new Map<string, string>();
       for (const row of doc.select("#manga-info-stats > div")) {
@@ -181,7 +181,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // Relative srcs are the site's own banners.
       const srcs = doc
         .select("img.imgholder")
@@ -195,7 +195,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/advanced.php`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const tags: Tag[] = [];
       for (const li of doc.select("#genres-container li")) {
         const value = attrOpt(li.first("input.genrespick"), "value");

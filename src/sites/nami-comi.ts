@@ -13,8 +13,8 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
-import { get, isObject, type JsonObject, numOf, objects, strOf } from "../lib/json";
-import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
+import { get, isObject, numOf, objects, strOf } from "../lib/json";
+import { PAGE_FETCH_LIMIT, chunked, join2, settleChunked } from "../lib/async";
 import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
 
@@ -264,24 +264,18 @@ export default defineSource((ctx) => {
       const pageUrl = (offset: number) =>
         `${API}/chapter?titleId=${titleId}&translatedLanguages[]=${LANGUAGE}` +
         `&limit=${CHAPTER_BATCH}&offset=${offset}&order[volume]=asc&order[chapter]=asc`;
-      const [detailResult, firstResult] = await settleAll<unknown>([getJson(detailUrl), getJson(pageUrl(0))]);
-      const detailRoot = unwrap(detailResult as NonNullable<typeof detailResult>);
+      const [detailRoot, first] = await join2(getJson(detailUrl), getJson(pageUrl(0)));
       const dataNode = get(detailRoot, "data");
       const d = isObject(dataNode) ? mangaFrom(dataNode, siteDomain()) : undefined;
-      const first = unwrap(firstResult as NonNullable<typeof firstResult>);
       const entries = [...objects(get(first, "data"))];
       // The first answer gives the total and the batch size: fetch the rest together.
       const step = entries.length;
       const metaTotal = numOf(get(first, "meta"), "total");
       const total = metaTotal !== undefined && Number.isInteger(metaTotal) ? Math.max(metaTotal, 0) : 0;
       if (step > 0 && step < total) {
-        const urls: string[] = [];
-        for (let k = 1; k < 100 && k * step < total; k++) urls.push(pageUrl(k * step));
-        const results = await settleChunked(
-          urls.map((u) => () => getJson(u)),
-          PAGE_FETCH_LIMIT,
-        );
-        for (const r of results) entries.push(...objects(get(unwrap(r), "data")));
+        const tasks: (() => Promise<unknown>)[] = [];
+        for (let k = 1; k < 100 && k * step < total; k++) tasks.push(() => getJson(pageUrl(k * step)));
+        for (const root of await chunked(tasks, PAGE_FETCH_LIMIT)) entries.push(...objects(get(root, "data")));
       }
 
       const ids = entries.map((e) => strOf(e, "id")).filter((id): id is string => id !== undefined);

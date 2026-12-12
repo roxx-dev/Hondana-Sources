@@ -1,6 +1,6 @@
 import { defineSource, text, type Element, type MangaInput, type MangaState, type Tag } from "hondana";
 import { type ChapterRow, chaptersOldestFirst } from "../lib/chapters";
-import { fetchDoc, linkTag, textOpt } from "../lib/dom";
+import { fetchDoc, linkTags, textOpt } from "../lib/dom";
 import { parseF64, queryText, uniqueBy } from "../lib/text";
 import { pathIfAbsolute, toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -9,12 +9,7 @@ const PAGE_SIZE = 24;
 const STATES: MangaState[] = ["ONGOING", "FINISHED", "PAUSED"];
 
 function chipTags(links: Element[]): Tag[] {
-  const tags: Tag[] = [];
-  for (const a of links) {
-    const t = linkTag(a);
-    if (t !== null) tags.push(t);
-  }
-  return uniqueBy(tags, (t) => t.id);
+  return uniqueBy(linkTags(links), (t) => t.id);
 }
 
 export default defineSource((ctx) => {
