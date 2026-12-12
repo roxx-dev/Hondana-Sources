@@ -58,8 +58,15 @@ for (const { input, path } of entries) {
 }
 
 // Catalogue checks.
-const catalog = JSON.parse(readFileSync(join(root, "catalog/sources.json"), "utf8"));
-if (!Array.isArray(catalog)) fail("catalog/sources.json must be an array");
+// Catalogue: every catalog/*.json is an array of entries; together they form the index's list.
+const catalogDir = join(root, "catalog");
+const catalog = [];
+for (const f of readdirSync(catalogDir).filter((n) => n.endsWith(".json")).sort()) {
+  const part = JSON.parse(readFileSync(join(catalogDir, f), "utf8"));
+  if (!Array.isArray(part)) fail(`catalog/${f} must be an array`);
+  catalog.push(...part);
+}
+catalog.sort((a, b) => String(a?.id).localeCompare(String(b?.id)));
 const seen = new Set();
 for (const entry of catalog) {
   if (typeof entry?.id !== "string" || entry.id === "") fail("catalog entry without an id");

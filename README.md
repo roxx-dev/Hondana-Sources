@@ -19,7 +19,7 @@ types/hondana.d.ts            the "hondana" host module: records, http, html, te
 src/lib/                      shared helpers, bundled into each script that imports them
 src/engines/<engine>/index.ts engine scripts -> scripts/engines/<engine>.js; per-site settings come from ctx.params
 src/sites/<id>.ts             single-site scripts -> scripts/sites/<id>.js
-catalog/sources.json          the index's source entries (scripts and hashes are added by the build)
+catalog/*.json                the index's source entries, one file per engine or group (hashes are added by the build)
 scripts/build.mjs             bundles, hashes, writes dist/index.json
 scripts/publish.sh            builds, signs, verifies and publishes dist/ to the gh-pages branch
 ```
@@ -34,7 +34,7 @@ npm run build        # -> dist/
 
 ## Add a site that uses an existing engine
 
-Add an entry to `catalog/sources.json`:
+Add an entry to the engine's file in `catalog/` (any `catalog/*.json` works; the build merges them):
 
 ```json
 { "id": "my-site", "title": "My Site", "domain": "my-site.example", "locale": "en",
