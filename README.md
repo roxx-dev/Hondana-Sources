@@ -47,8 +47,8 @@ Add an entry to the engine's file in `catalog/` (any `catalog/*.json` works; the
 - `kind`: the short line apps show under the source's name.
 - `params`: optional; reaches the script as `ctx.params`. Engines document the keys they read.
 
-An entry without `script` changes only the given fields (`title`, `domain`, `nsfw`, `status`,
-`kind`) of a source the runtime already has; `{ "id": "...", "removed": true }` hides one.
+Every entry needs a `script` and a `kind`; the runtime skips an entry without them. To drop a
+source, delete its entry.
 
 ## Add a new engine
 
@@ -75,7 +75,11 @@ leaves this machine), verifies, and pushes exactly `dist/` to `gh-pages`. Pages 
 minute or two; apps pick the new index up at their next refresh. The CLI comes from `$HONDANA`,
 else `hondana` on `PATH`.
 
-## Testing a script
+## Testing
+
+`SOURCE-TESTING.md` tracks a hand test of every source on a phone.
+
+### A script from the command line
 
 ```bash
 hondana check <id> --index dist --unsigned
