@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Manga source scripts, published as a signed index",
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
