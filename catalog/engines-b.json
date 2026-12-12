@@ -1,0 +1,12 @@
+[
+  { "id": "manhua-plus-org", "title": "Manhua Plus (org)", "domain": "manhuaplus.org", "locale": "en", "nsfw": false, "status": "live", "engine": "liliana", "kind": "Liliana engine", "script": "engines/liliana.js" },
+  { "id": "banana-scan", "title": "Banana Scan", "domain": "bananascans.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mmrcms", "kind": "MMRCMS engine", "script": "engines/mmrcms.js" },
+  { "id": "assorted-scans", "title": "Assorted Scans", "domain": "assortedscans.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangadventure", "kind": "MangAdventure API", "script": "engines/mangadventure.js" },
+  { "id": "arc-relight", "title": "Arc Relight", "domain": "arc-relight.com", "locale": "en", "nsfw": false, "status": "live", "engine": "mangadventure", "kind": "MangAdventure API", "script": "engines/mangadventure.js" },
+  { "id": "omega-scans", "title": "Omega Scans", "domain": "omegascans.org", "locale": "en", "nsfw": true, "status": "live", "engine": "heancms", "kind": "HeanCMS API", "script": "engines/heancms.js" },
+  { "id": "death-toll-scans", "title": "Death Toll Scans", "domain": "reader.deathtollscans.net", "locale": "en", "nsfw": false, "status": "live", "engine": "foolslide", "kind": "FoolSlide engine", "script": "engines/foolslide.js" },
+  { "id": "manga-tellers", "title": "Manga Tellers", "domain": "reader.mangatellers.gr", "locale": "en", "nsfw": false, "status": "live", "engine": "foolslide", "kind": "FoolSlide engine", "script": "engines/foolslide.js", "params": { "paginated": false } },
+  { "id": "seinagi", "title": "Seinagi", "domain": "reader.seinagi.org.es", "locale": "en", "nsfw": false, "status": "live", "engine": "foolslide", "kind": "FoolSlide engine", "script": "engines/foolslide.js", "params": { "paginated": false } },
+  { "id": "18-porn-comic", "title": "18 Porn Comic", "domain": "18porncomic.com", "locale": "en", "nsfw": true, "status": "live", "engine": "manga18", "kind": "Manga18 engine", "script": "engines/manga18.js" },
+  { "id": "manga-18", "title": "Manga 18", "domain": "manga18.club", "locale": "en", "nsfw": true, "status": "challenge", "engine": "manga18", "kind": "Manga18 engine", "script": "engines/manga18.js" }
+]
