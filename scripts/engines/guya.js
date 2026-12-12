@@ -7,7 +7,25 @@ import {
   text
 } from "hondana";
 
+// src/lib/text.ts
+var BLANKS = "[\\t \\u00A0\\u1680\\u2000-\\u200A\\u202F\\u205F\\u3000]";
+var TRIM_SPACES = new RegExp(`^${BLANKS}+|${BLANKS}+$`, "g");
+function cmp(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+var FLOAT = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+var INT = /^[+-]?\d+$/;
+function parseF32(s) {
+  return FLOAT.test(s) ? Math.fround(Number(s)) : void 0;
+}
+function parseInt32(s) {
+  if (!INT.test(s)) return void 0;
+  const n = Number(s);
+  return n >= -2147483648 && n <= 2147483647 ? n : void 0;
+}
+
 // src/lib/json.ts
+import { crypto } from "hondana";
 function isObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -21,16 +39,6 @@ function strOf(v, key) {
 function numOf(v, key) {
   const x = get(v, key);
   return typeof x === "number" ? x : void 0;
-}
-var FLOAT = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
-var INT = /^[+-]?\d+$/;
-function parseF32(s) {
-  return FLOAT.test(s) ? Math.fround(Number(s)) : void 0;
-}
-function parseInt32(s) {
-  if (!INT.test(s)) return void 0;
-  const n = Number(s);
-  return n >= -2147483648 && n <= 2147483647 ? n : void 0;
 }
 
 // src/engines/guya/index.ts
@@ -61,7 +69,7 @@ var index_default = defineSource((ctx) => {
       });
     }
     const key = (m) => m.title.toLowerCase();
-    list.sort((a, b) => key(a.manga) < key(b.manga) ? -1 : key(a.manga) > key(b.manga) ? 1 : 0);
+    list.sort((a, b) => cmp(key(a.manga), key(b.manga)));
     if (order === "UPDATED") list.sort((a, b) => b.updated - a.updated);
     return list.map((x) => x.manga);
   }
@@ -137,7 +145,7 @@ var index_default = defineSource((ctx) => {
       const folder = strOf(entry, "folder");
       const groups = get(entry, "groups");
       if (folder === void 0 || !isObject(groups)) throw noPages();
-      const groupKey = Object.keys(groups).sort((a, b) => a < b ? -1 : a > b ? 1 : 0)[0];
+      const groupKey = Object.keys(groups).sort(cmp)[0];
       if (groupKey === void 0) throw noPages();
       const files = groups[groupKey];
       if (!Array.isArray(files) || !files.every((f) => typeof f === "string")) throw noPages();

@@ -1,14 +1,528 @@
 {
   "format": 1,
-  "generated": "2026-12-12T12:10:20Z",
+  "generated": "2026-12-12T14:29:20Z",
   "minApiLevel": 1,
   "scripts": {
+    "engines/ezmanhwa.js": {
+      "sha256": "0c628cc0584e09f24a744c6dcdb0864d55d463df0b33ca7190f2b7d19a21ac68",
+      "apiLevel": 1
+    },
+    "engines/foolslide.js": {
+      "sha256": "27a532024da124af77f03a5f47e1a513a6fca95ffc153a5d675a501c144acfba",
+      "apiLevel": 1
+    },
+    "engines/gallery_adults.js": {
+      "sha256": "01e790128ebfb23afc9dbc031ca14d5a8f1f953a7c91eae16c8873400294d739",
+      "apiLevel": 1
+    },
     "engines/guya.js": {
-      "sha256": "74eb571589876aec7746c70363d9be154c73ec677321c48d39c78bae1d00619b",
+      "sha256": "a523d4f8fd5c6dbc74f20c470ea61ddddeb3cb55d88875c36a92ad442d687fda",
+      "apiLevel": 1
+    },
+    "engines/heancms.js": {
+      "sha256": "8f3ab132756d99c6ef5eb26dc2b8c95d7bca629fb21eda8060bd7fd99bbd9394",
+      "apiLevel": 1
+    },
+    "engines/iken.js": {
+      "sha256": "4fb42166ae177fd774fc2dcfd7e3e69d1ddfe6f92bc7ee086ca89b153218e4a0",
+      "apiLevel": 1
+    },
+    "engines/keyoapp.js": {
+      "sha256": "43bb056670ecf52a0420567073b470bb8ce4a05bd58b12400314794531e2d91a",
+      "apiLevel": 1
+    },
+    "engines/liliana.js": {
+      "sha256": "9688795a07201f07669a6d65c717fc5f69a2cae5d1b9d603b30cfc4a2cb23bbf",
+      "apiLevel": 1
+    },
+    "engines/madara.js": {
+      "sha256": "041c00e6eca1267f3df2a5b942d29c9fb843672f0c3983156a871e978fdc3089",
+      "apiLevel": 1
+    },
+    "engines/manga18.js": {
+      "sha256": "44c665f3554ededbf819472abf32a7ce419306c5620fd2109b7a4e0baf91a4ab",
+      "apiLevel": 1
+    },
+    "engines/manga18fx.js": {
+      "sha256": "5f69aed4480636c76c9168b8a4d1cb8408851639758ea1657db86af157e103eb",
+      "apiLevel": 1
+    },
+    "engines/mangabox.js": {
+      "sha256": "470907e615a7e6e081543f07ae459a5019a017f1e67b510a7ad782c1a38b0dc0",
+      "apiLevel": 1
+    },
+    "engines/mangadventure.js": {
+      "sha256": "2b216cd639cc9d0531ea87da04e126f78881d11392d8939bd83832a6d7f861f2",
+      "apiLevel": 1
+    },
+    "engines/mangagoku.js": {
+      "sha256": "089bd9b0ca8c8e0550fd8d4ed8d80066e6fd35c12a66f139c7c7ddec4ce3fbc5",
+      "apiLevel": 1
+    },
+    "engines/mangak.js": {
+      "sha256": "3debfa663815f74ed9e42854fda148a32851f5d36cda70510dd34198c5a1d7d0",
+      "apiLevel": 1
+    },
+    "engines/mangareader.js": {
+      "sha256": "2ebcf8f2ea08b0c7d0b5dd64dd6e110bc09aa004fa2f3abba620799782b30b82",
+      "apiLevel": 1
+    },
+    "engines/mmrcms.js": {
+      "sha256": "3e3736ac6d85a0c1a0dc30a349d31deffd590cf59e4cc67008ae0dd28fda7e02",
+      "apiLevel": 1
+    },
+    "engines/pornhwa.js": {
+      "sha256": "ce86740869ef23e1993819edf23d4d515807627428141c89e8413e5e715febbb",
+      "apiLevel": 1
+    },
+    "sites/asura-scans.js": {
+      "sha256": "46e31539106518f6724714addc7b02e2d795cc8a7a046c85adcba116b7031b93",
+      "apiLevel": 1
+    },
+    "sites/chikari.js": {
+      "sha256": "ae5059bbb602bcbf6053bd645c877e3bf99b26da2b64f1fb8b8dd3d8a21a597d",
+      "apiLevel": 1
+    },
+    "sites/comic-book-plus.js": {
+      "sha256": "8b95e0db816817ec6dae14c575d7a7e2a6a4560ab4adbbeb765717c5223027b7",
+      "apiLevel": 1
+    },
+    "sites/comic-hub-free.js": {
+      "sha256": "e85bc42a57f9abcced9e77ab5e130e23538ed1a5247cf94e87013da72386debc",
+      "apiLevel": 1
+    },
+    "sites/comizy.js": {
+      "sha256": "7850daaacdc9d9f58d81bfbb60c9f95b4913c977edfda24443ceb1817ac35f29",
+      "apiLevel": 1
+    },
+    "sites/flame-comics.js": {
+      "sha256": "3db7f92f83fb98b4fb9744719a0751b48e84ceadade7b6b26860a6b441b20a2b",
+      "apiLevel": 1
+    },
+    "sites/fropi.js": {
+      "sha256": "26c142ba6e2b441b3b4bff134b83b9dc1df5d2b6c8811e44c15a655e8b63456c",
+      "apiLevel": 1
+    },
+    "sites/genz-toon.js": {
+      "sha256": "6a59596ebc1c0a85505ea96077057a777d1786e3669678c93c75dda19e5caec8",
+      "apiLevel": 1
+    },
+    "sites/hentai-nexus.js": {
+      "sha256": "2ef17167e34ffad7d774198a7c45ce6d3025935a541f7eaf2dd3acbb14f61541",
+      "apiLevel": 1
+    },
+    "sites/hentai-read.js": {
+      "sha256": "0207fa161d70b520384edd87528a540fc1a857fb51b8cbf459d16a88856d1e40",
+      "apiLevel": 1
+    },
+    "sites/hentara.js": {
+      "sha256": "f4ab8b599c461768eb8eff6d35ba153725d17264bc4d3d3ec0194b8887f7d0ba",
+      "apiLevel": 1
+    },
+    "sites/hiper-dex.js": {
+      "sha256": "10bd6c1a0f3426928b80dc59568f861b09682c48467af0dfb937f99d3c6b602e",
+      "apiLevel": 1
+    },
+    "sites/kdtscans.js": {
+      "sha256": "25a9ee5b5bc58fc9eecf0a0f2c05aca1492ea49f5ce54321cb69bbe30c113572",
+      "apiLevel": 1
+    },
+    "sites/like-manga.js": {
+      "sha256": "88827a947e6d7f03877af76d4283354bfe88f3e559018b542c8a2e8a06278d8b",
+      "apiLevel": 1
+    },
+    "sites/manga-berri.js": {
+      "sha256": "db6c1f653be694fb3a07705caa614308b9c78686ea2eb39f60b81467bcb420a0",
+      "apiLevel": 1
+    },
+    "sites/manga-cherri.js": {
+      "sha256": "ce416e33244e4b519ab015d39ca2c63119c53d7f0d79411ae948fd8c1f96ba74",
+      "apiLevel": 1
+    },
+    "sites/manga-ck.js": {
+      "sha256": "7fc3aac6919b493b5b4484fe81e0b6d06749affabf416355d145581a8177efd0",
+      "apiLevel": 1
+    },
+    "sites/manga-demon.js": {
+      "sha256": "7a47d1a24c1a8139ec3d32d5a3a689a291f4060e6e6940a80ead71b055d16cda",
+      "apiLevel": 1
+    },
+    "sites/manga-dex.js": {
+      "sha256": "87e94c232210056647177e3c3bdc14c6d1cc08f64ac0ea4bb72cdbe590b87a63",
+      "apiLevel": 1
+    },
+    "sites/manga-doom.js": {
+      "sha256": "565fa57200e75756d4d1f45449c338535ec1d66167ef7d3603285d1f1f691961",
+      "apiLevel": 1
+    },
+    "sites/manga-fox.js": {
+      "sha256": "e26f59343a5a50dbd201497d2bf96743ea9d74be082a72ae3095b9b22589baad",
+      "apiLevel": 1
+    },
+    "sites/manga-freak.js": {
+      "sha256": "7cb2e67aaecb9636fe030a434c628260835b1fb2e09caa693a8aa18a80fbacfc",
+      "apiLevel": 1
+    },
+    "sites/manga-go.js": {
+      "sha256": "0b4a732d54ec520bc54521285611d0d44f76261ed20933144428c5d564ef9c01",
+      "apiLevel": 1
+    },
+    "sites/manga-pill.js": {
+      "sha256": "49183c34b20f1a771b0b84a7b52b3e54d8851d7caf9504ea4dfda1fd9200d0a0",
+      "apiLevel": 1
+    },
+    "sites/mangageko.js": {
+      "sha256": "1b9f05ce687d5e8dc0b56c680c4c7394ced7bc377a08dda1fbb1108492945a32",
+      "apiLevel": 1
+    },
+    "sites/mangakatana.js": {
+      "sha256": "be23e24fbc3f532b4bbb56eb45600085418497f5f66cb22e34febcd07178812b",
+      "apiLevel": 1
+    },
+    "sites/mangaparkcc.js": {
+      "sha256": "ba997ffbae4cd602a963bf8df8a7cad6ea2e5e814e4e920957d56559c588d063",
+      "apiLevel": 1
+    },
+    "sites/mangatown.js": {
+      "sha256": "e0a58dd90882d481723fa531d234b7146f483fad793acabdd5c4472ffc3cb22f",
+      "apiLevel": 1
+    },
+    "sites/manhua-buddy.js": {
+      "sha256": "d66ccdf7405ca2ee82ecc6264427826b27b26e60257f020258ab1668ffa3f4b6",
+      "apiLevel": 1
+    },
+    "sites/manhua-top.js": {
+      "sha256": "da478b587af29717601c714e9e1c333915092b941fb5d089f2425240654fd43b",
+      "apiLevel": 1
+    },
+    "sites/manhwa-buddy.js": {
+      "sha256": "c8f83c55b616b8605662259c89bb18aa042a23abb9d33cda69fe50c6897ed220",
+      "apiLevel": 1
+    },
+    "sites/manhwa-read.js": {
+      "sha256": "14a05da34f0ae58acd8c12588116dd6da749c3fbbc6c0b5c69014361fde356d9",
+      "apiLevel": 1
+    },
+    "sites/milf-toon.js": {
+      "sha256": "2f5bf3ad5b72b3cc661735fcd9a732ff7cb00aad93ae0f729e09a829f337d780",
+      "apiLevel": 1
+    },
+    "sites/nami-comi.js": {
+      "sha256": "dbfb6cba33cb6c98454cc0c9af7a7c1d9411ef7093a526d6fc96ca52ab0a97cb",
+      "apiLevel": 1
+    },
+    "sites/panda-chaika.js": {
+      "sha256": "1c66737d2de59087c8fc84892bfc57115f0548eb2fe476fe6b630b85e35a86ad",
+      "apiLevel": 1
+    },
+    "sites/project-suki.js": {
+      "sha256": "92a38eda00c8f05db59b594369deb88496b3af7995a5fecabd799f4f2d214e1f",
+      "apiLevel": 1
+    },
+    "sites/read-manga.js": {
+      "sha256": "ad078aad5e52ee01413adba8c5b948c9dc8f8d52c87febc6febb72d64e0d976c",
+      "apiLevel": 1
+    },
+    "sites/readcomicsonline.js": {
+      "sha256": "37869a212758c5103c87047f9acfa13933a8bd2edb9e4c6ceae191e3d19c4261",
+      "apiLevel": 1
+    },
+    "sites/schale-network.js": {
+      "sha256": "2b1c33c28674da3f745cf14f2b2e196e4b95793203a6b6bba7a8d5d527619d9a",
+      "apiLevel": 1
+    },
+    "sites/stone-scape.js": {
+      "sha256": "dd274b1a93a9f9bcffa5d7f33e424fe9da5ff184e7f6c91d6b13b8f4b2bf5d39",
+      "apiLevel": 1
+    },
+    "sites/toon-18x.js": {
+      "sha256": "a3dc477b74551e9c9e4314d7a1b9ca42b6f53de4823e6b9f1b348f8ddb502b78",
+      "apiLevel": 1
+    },
+    "sites/voyce-me.js": {
+      "sha256": "a4d4880b6ea450c0a72e0f5fa2efaf3fec497f20af53f1f505ddf189ddb70701",
+      "apiLevel": 1
+    },
+    "sites/web-dex-scans.js": {
+      "sha256": "fdb6d1966d148f8d914e91b0efb112ef49b7cfcf61ada7af285f20c09b7d1577",
+      "apiLevel": 1
+    },
+    "sites/webtoon-club.js": {
+      "sha256": "1bde7a83ef2d9c21492bc08423b63b1f478b324d588b0b9077588a848f8d8926",
+      "apiLevel": 1
+    },
+    "sites/webtoons.js": {
+      "sha256": "edc70cc7f002ec944ccd73a891f1bb62f0f04a50bc4bab8131f7ebfd52a3c4bd",
+      "apiLevel": 1
+    },
+    "sites/weeb-central.js": {
+      "sha256": "979142eaf8e05b5305659a381ff2bedd1319f1b6340eaff1428c0bb5b5d33964",
+      "apiLevel": 1
+    },
+    "sites/x-bato.js": {
+      "sha256": "24ef5beab373ba0c884612f5f40f59b029848f04b794a076c45496080eb2608e",
+      "apiLevel": 1
+    },
+    "sites/x-comic.js": {
+      "sha256": "ba6840581db462a286906585a6225f7f15623061fab8cd23c74b346bd5f4d289",
       "apiLevel": 1
     }
   },
   "sources": [
+    {
+      "id": "18-porn-comic",
+      "title": "18 Porn Comic",
+      "domain": "18porncomic.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "manga18",
+      "kind": "Manga18 engine",
+      "script": "engines/manga18.js"
+    },
+    {
+      "id": "aqua-manga",
+      "title": "Aqua Manga",
+      "domain": "aquamanga.io",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "withoutAjax": true,
+        "selectDesc": "div.aqua-series-synopsis p",
+        "selectGenre": "div.aqua-series-genres a"
+      }
+    },
+    {
+      "id": "arc-relight",
+      "title": "Arc Relight",
+      "domain": "arc-relight.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangadventure",
+      "kind": "MangAdventure API",
+      "script": "engines/mangadventure.js"
+    },
+    {
+      "id": "arya-scans",
+      "title": "Arya Scans",
+      "domain": "brainrotcomics.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "assorted-scans",
+      "title": "Assorted Scans",
+      "domain": "assortedscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangadventure",
+      "kind": "MangAdventure API",
+      "script": "engines/mangadventure.js"
+    },
+    {
+      "id": "asura-scans",
+      "title": "Asura Scans",
+      "domain": "api.asurascans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/asura-scans.js"
+    },
+    {
+      "id": "banana-scan",
+      "title": "Banana Scan",
+      "domain": "bananascans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mmrcms",
+      "kind": "MMRCMS engine",
+      "script": "engines/mmrcms.js"
+    },
+    {
+      "id": "chikari",
+      "title": "Chikari",
+      "domain": "chikari.moe",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/chikari.js"
+    },
+    {
+      "id": "comic-book-plus",
+      "title": "Comic Book Plus",
+      "domain": "comicbookplus.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/comic-book-plus.js"
+    },
+    {
+      "id": "comic-hub-free",
+      "title": "Comic Hub Free",
+      "domain": "comichubfree.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/comic-hub-free.js"
+    },
+    {
+      "id": "comizy",
+      "title": "Comizy",
+      "domain": "comizy.io",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/comizy.js"
+    },
+    {
+      "id": "danke-furs-lesen",
+      "title": "Danke Fürs Lesen",
+      "domain": "danke.moe",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "guya",
+      "kind": "Guya API",
+      "script": "engines/guya.js"
+    },
+    {
+      "id": "death-toll-scans",
+      "title": "Death Toll Scans",
+      "domain": "reader.deathtollscans.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "foolslide",
+      "kind": "FoolSlide engine",
+      "script": "engines/foolslide.js"
+    },
+    {
+      "id": "decadence-scans",
+      "title": "Decadence Scans",
+      "domain": "reader.decadencescans.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10
+      }
+    },
+    {
+      "id": "en-thunder-scans",
+      "title": "EN Thunder Scans",
+      "domain": "en-thunderscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangareader",
+      "kind": "MangaReader engine",
+      "script": "engines/mangareader.js",
+      "params": {
+        "pageSize": 30,
+        "listUrl": "/comics"
+      }
+    },
+    {
+      "id": "ez-manga",
+      "title": "EZ Manga",
+      "domain": "ezmanga.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "ezmanhwa",
+      "kind": "EZmanhwa API",
+      "script": "engines/ezmanhwa.js",
+      "params": {
+        "apiBase": "https://vapi.ezmanga.org/api/v1"
+      }
+    },
+    {
+      "id": "flame-comics",
+      "title": "Flame Comics",
+      "domain": "flamecomics.xyz",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/flame-comics.js"
+    },
+    {
+      "id": "fropi",
+      "title": "Fropi",
+      "domain": "fropi.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/fropi.js"
+    },
+    {
+      "id": "gd-scans",
+      "title": "GD Scans",
+      "domain": "gdscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10
+      }
+    },
+    {
+      "id": "gede-comix",
+      "title": "Gede Comix",
+      "domain": "gedecomix.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 18,
+        "tagPrefix": "comics-tag/",
+        "listUrl": "porncomic/"
+      }
+    },
+    {
+      "id": "genz-toon",
+      "title": "Genz Toon",
+      "domain": "genztoons.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/genz-toon.js"
+    },
     {
       "id": "guya-cubari",
       "title": "Guya (Cubari)",
@@ -32,15 +546,1390 @@
       "script": "engines/guya.js"
     },
     {
-      "id": "danke-furs-lesen",
-      "title": "Danke Fürs Lesen",
-      "domain": "danke.moe",
+      "id": "hentai-20",
+      "title": "Hentai 20",
+      "domain": "hentai20.io",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "mangareader",
+      "kind": "MangaReader engine",
+      "script": "engines/mangareader.js"
+    },
+    {
+      "id": "hentai-4-free",
+      "title": "Hentai 4 Free",
+      "domain": "hentai4free.net",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 24,
+        "dateFormat": "MMMM dd, yyyy",
+        "tagPrefix": "hentai-tag/",
+        "listUrl": "",
+        "selectGenre": "div.tags-content a",
+        "postReq": true,
+        "withoutAjax": true,
+        "plainListing": true
+      }
+    },
+    {
+      "id": "hentai-nexus",
+      "title": "Hentai Nexus",
+      "domain": "hentainexus.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "Gallery engine",
+      "script": "sites/hentai-nexus.js"
+    },
+    {
+      "id": "hentai-read",
+      "title": "Hentai Read",
+      "domain": "hentairead.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/hentai-read.js"
+    },
+    {
+      "id": "hentai-x-comic",
+      "title": "Hentai X Comic",
+      "domain": "hentaixcomic.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 16,
+        "postReq": true
+      }
+    },
+    {
+      "id": "hentai-x-dickgirl",
+      "title": "Hentai X Dickgirl",
+      "domain": "hentaixdickgirl.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 16,
+        "postReq": true
+      }
+    },
+    {
+      "id": "hentai-x-yuri",
+      "title": "Hentai X Yuri",
+      "domain": "hentaixyuri.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 16,
+        "postReq": true
+      }
+    },
+    {
+      "id": "hentara",
+      "title": "Hentara",
+      "domain": "hentara.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/hentara.js"
+    },
+    {
+      "id": "hijala-scans",
+      "title": "Hijala Scans",
+      "domain": "en-hijala.com",
       "locale": "en",
       "nsfw": false,
       "status": "live",
-      "engine": "guya",
-      "kind": "Guya API",
-      "script": "engines/guya.js"
+      "engine": "iken",
+      "kind": "Iken API",
+      "script": "engines/iken.js"
+    },
+    {
+      "id": "hiper-dex",
+      "title": "Hiper Dex",
+      "domain": "hiperdex.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API · reads on site",
+      "script": "sites/hiper-dex.js"
+    },
+    {
+      "id": "hive-comic",
+      "title": "Hive Comic",
+      "domain": "hivetoons.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "iken",
+      "kind": "Iken API",
+      "script": "engines/iken.js"
+    },
+    {
+      "id": "kdt-scans",
+      "title": "KDT Scans",
+      "domain": "silentquill.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/kdtscans.js"
+    },
+    {
+      "id": "kewn-scans",
+      "title": "Kewn Scans",
+      "domain": "kewnscans.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "keyoapp",
+      "kind": "Keyoapp engine",
+      "script": "engines/keyoapp.js"
+    },
+    {
+      "id": "kiss-manga",
+      "title": "Kiss Manga",
+      "domain": "kissmanga.in",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "dateFormat": "MMMM dd, yyyy",
+        "listUrl": "mangalist/",
+        "mirrorHosts": [
+          "dist-01est.imgcdn.co",
+          "dist-02est.imgcdn.co",
+          "dist-03est.imgcdn.co",
+          "dist-04est.imgcdn.co"
+        ]
+      }
+    },
+    {
+      "id": "ks-group-scans",
+      "title": "KS Group Scans",
+      "domain": "ksgroupscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "lh-translation",
+      "title": "LH Translation",
+      "domain": "lhtranslation.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "like-manga",
+      "title": "Like Manga",
+      "domain": "mgread.io",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/like-manga.js"
+    },
+    {
+      "id": "madara-dex",
+      "title": "Madara Dex",
+      "domain": "madaradex.org",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 24,
+        "tagPrefix": "genre/",
+        "listUrl": "title/",
+        "stylePage": "",
+        "selectGenre": "a.mdxr-detail-term[href*=/genre/]",
+        "selectBodyPage": "div.reading-content",
+        "postReq": true,
+        "variant": "dex"
+      }
+    },
+    {
+      "id": "magus-toon",
+      "title": "Magus Toon",
+      "domain": "magustoon.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "iken",
+      "kind": "Iken API",
+      "script": "engines/iken.js"
+    },
+    {
+      "id": "manga-18",
+      "title": "Manga 18",
+      "domain": "manga18.club",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "manga18",
+      "kind": "Manga18 engine",
+      "script": "engines/manga18.js"
+    },
+    {
+      "id": "manga-18-fx",
+      "title": "Manga 18 FX",
+      "domain": "manga18fx.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "manga18fx",
+      "kind": "web scraper",
+      "script": "engines/manga18fx.js",
+      "params": {
+        "mangaDir": "manga",
+        "genreDir": "manga-genre",
+        "listPath": "/",
+        "sorts": [
+          "UPDATED",
+          "POPULARITY"
+        ],
+        "popularPath": "/hot-manga",
+        "completed": false,
+        "rawPath": "/manhwa-raw"
+      }
+    },
+    {
+      "id": "manga-18x",
+      "title": "Manga 18x",
+      "domain": "manga18x.net",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 24
+      }
+    },
+    {
+      "id": "manga-bat",
+      "title": "Manga Bat",
+      "domain": "www.mangabats.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangabox",
+      "kind": "Mangabox engine",
+      "script": "engines/mangabox.js"
+    },
+    {
+      "id": "manga-berri",
+      "title": "Manga Berri",
+      "domain": "mangaberri.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-berri.js"
+    },
+    {
+      "id": "manga-cherri",
+      "title": "Manga Cherri",
+      "domain": "mangacherri.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-cherri.js"
+    },
+    {
+      "id": "manga-ck",
+      "title": "Manga CK",
+      "domain": "mangack.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-ck.js"
+    },
+    {
+      "id": "manga-crazy",
+      "title": "Manga Crazy",
+      "domain": "mangacrazy.net",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "manga-dass",
+      "title": "Manga Dass",
+      "domain": "mangadass.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "manga18fx",
+      "kind": "web scraper",
+      "script": "engines/manga18fx.js",
+      "params": {
+        "mangaDir": "manga",
+        "genreDir": "manga-genre",
+        "listPath": "/manga",
+        "sorts": [
+          "UPDATED",
+          "POPULARITY",
+          "ALPHABETICAL",
+          "RATING"
+        ],
+        "completed": true,
+        "rawPath": "/raw-manhwa"
+      }
+    },
+    {
+      "id": "manga-demon",
+      "title": "Manga Demon",
+      "domain": "demonicscans.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-demon.js"
+    },
+    {
+      "id": "manga-dex",
+      "title": "Manga Dex",
+      "domain": "api.mangadex.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/manga-dex.js"
+    },
+    {
+      "id": "manga-dna",
+      "title": "Manga DNA",
+      "domain": "mangadna.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "manga18fx",
+      "kind": "web scraper",
+      "script": "engines/manga18fx.js",
+      "params": {
+        "mangaDir": "manga",
+        "genreDir": "manga-genre",
+        "listPath": "/manga",
+        "sorts": [
+          "UPDATED",
+          "POPULARITY",
+          "ALPHABETICAL",
+          "RATING"
+        ],
+        "completed": false,
+        "rawPath": "/manhwa-raw"
+      }
+    },
+    {
+      "id": "manga-doom",
+      "title": "Manga Doom",
+      "domain": "manga-doom.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-doom.js"
+    },
+    {
+      "id": "manga-eclipse",
+      "title": "Manga Eclipse",
+      "domain": "mangaeclipse.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "manga-for-free",
+      "title": "Manga For Free",
+      "domain": "mangaforfree.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10,
+        "postReq": true
+      }
+    },
+    {
+      "id": "manga-fox",
+      "title": "Manga Fox",
+      "domain": "fanfox.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-fox.js"
+    },
+    {
+      "id": "manga-freak",
+      "title": "Manga Freak",
+      "domain": "ww3.mangafreak.me",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-freak.js"
+    },
+    {
+      "id": "manga-geko",
+      "title": "Manga Geko",
+      "domain": "www.mgeko.cc",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/mangageko.js"
+    },
+    {
+      "id": "manga-gg",
+      "title": "Manga GG",
+      "domain": "mangagg.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "dateFormat": "MM/dd/yyyy",
+        "tagPrefix": "genre/"
+      }
+    },
+    {
+      "id": "manga-go",
+      "title": "Manga Go",
+      "domain": "www.mangago.me",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-go.js"
+    },
+    {
+      "id": "manga-k",
+      "title": "Manga K",
+      "domain": "mangak.io",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangak",
+      "kind": "MangaK engine",
+      "script": "engines/mangak.js"
+    },
+    {
+      "id": "manga-kakalot",
+      "title": "Manga Kakalot",
+      "domain": "www.mangagoku.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangagoku",
+      "kind": "web scraper",
+      "script": "engines/mangagoku.js"
+    },
+    {
+      "id": "manga-katana",
+      "title": "Manga Katana",
+      "domain": "mangakatana.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/mangakatana.js"
+    },
+    {
+      "id": "manga-maniacs",
+      "title": "Manga Maniacs",
+      "domain": "mangamaniacs.org",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10
+      }
+    },
+    {
+      "id": "manga-nato",
+      "title": "Manga Nato",
+      "domain": "www.saiyanmanga.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "mangagoku",
+      "kind": "web scraper",
+      "script": "engines/mangagoku.js"
+    },
+    {
+      "id": "manga-owl",
+      "title": "Manga Owl",
+      "domain": "mangaowl.io",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "tagPrefix": "manga-genre-1/",
+        "listUrl": "manga-list/"
+      }
+    },
+    {
+      "id": "manga-park",
+      "title": "Manga Park",
+      "domain": "mangapark.cc",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/mangaparkcc.js"
+    },
+    {
+      "id": "manga-pill",
+      "title": "Manga Pill",
+      "domain": "mangapill.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manga-pill.js"
+    },
+    {
+      "id": "manga-read",
+      "title": "Manga Read",
+      "domain": "www.mangaread.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "dateFormat": "dd.MM.yyyy",
+        "tagPrefix": "genres/"
+      }
+    },
+    {
+      "id": "manga-sushi",
+      "title": "Manga Sushi",
+      "domain": "mangasushi.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "manga-tellers",
+      "title": "Manga Tellers",
+      "domain": "reader.mangatellers.gr",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "foolslide",
+      "kind": "FoolSlide engine",
+      "script": "engines/foolslide.js",
+      "params": {
+        "paginated": false
+      }
+    },
+    {
+      "id": "manga-town",
+      "title": "Manga Town",
+      "domain": "www.mangatown.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/mangatown.js"
+    },
+    {
+      "id": "manhua-buddy",
+      "title": "Manhua Buddy",
+      "domain": "manhuabuddy.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manhua-buddy.js"
+    },
+    {
+      "id": "manhua-plus",
+      "title": "Manhua Plus",
+      "domain": "manhuaplus.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "withoutAjax": true
+      }
+    },
+    {
+      "id": "manhua-plus-org",
+      "title": "Manhua Plus (org)",
+      "domain": "manhuaplus.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "liliana",
+      "kind": "Liliana engine",
+      "script": "engines/liliana.js"
+    },
+    {
+      "id": "manhua-top",
+      "title": "Manhua Top",
+      "domain": "manhuatop.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/manhua-top.js"
+    },
+    {
+      "id": "manhua-us",
+      "title": "Manhua US",
+      "domain": "manhuaus.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "manhwa-18",
+      "title": "Manhwa 18",
+      "domain": "manhwa18.cc",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "manga18fx",
+      "kind": "web scraper",
+      "script": "engines/manga18fx.js",
+      "params": {
+        "mangaDir": "webtoon",
+        "genreDir": "webtoon-genre",
+        "listPath": "/webtoons",
+        "sorts": [
+          "UPDATED",
+          "POPULARITY",
+          "ALPHABETICAL",
+          "RATING"
+        ],
+        "completed": true,
+        "rawPath": "/raw"
+      }
+    },
+    {
+      "id": "manhwa-68",
+      "title": "Manhwa 68",
+      "domain": "manhwa68.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "manhwa-buddy",
+      "title": "Manhwa Buddy",
+      "domain": "manhwabuddy.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manhwa-buddy.js"
+    },
+    {
+      "id": "manhwa-club",
+      "title": "Manhwa Club",
+      "domain": "manhwaclub.net",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10
+      }
+    },
+    {
+      "id": "manhwa-den",
+      "title": "Manhwa Den",
+      "domain": "www.manhwaden.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10,
+        "selectPage": "p img[src]"
+      }
+    },
+    {
+      "id": "manhwa-hub",
+      "title": "Manhwa Hub",
+      "domain": "manhwahub.to",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "tagPrefix": "genre/",
+        "listUrl": "manhwa/"
+      }
+    },
+    {
+      "id": "manhwa-raw",
+      "title": "Manhwa Raw",
+      "domain": "manhwa-raw.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10,
+        "dateFormat": "MM/dd",
+        "mbkTheme": true
+      }
+    },
+    {
+      "id": "manhwa-read",
+      "title": "Manhwa Read",
+      "domain": "manhwaread.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/manhwa-read.js"
+    },
+    {
+      "id": "manhwa-toon",
+      "title": "Manhwa Toon",
+      "domain": "www.manhwatoon.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "tagPrefix": "manhwa-genre/",
+        "listUrl": "manhwa/",
+        "selectGenre": "div.mt-detail-genres a"
+      }
+    },
+    {
+      "id": "manhwa-top",
+      "title": "Manhwa Top",
+      "domain": "manhwatop.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "postReq": true
+      }
+    },
+    {
+      "id": "milf-toon",
+      "title": "Milf Toon",
+      "domain": "milftoon.xxx",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/milf-toon.js"
+    },
+    {
+      "id": "nami-comi",
+      "title": "Nami Comi",
+      "domain": "api.namicomi.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "official platform",
+      "script": "sites/nami-comi.js"
+    },
+    {
+      "id": "nelo-manga",
+      "title": "Nelo Manga",
+      "domain": "www.nelomanga.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "mangabox",
+      "kind": "Mangabox engine",
+      "script": "engines/mangabox.js"
+    },
+    {
+      "id": "novel-crow",
+      "title": "Novel Crow",
+      "domain": "novelcrow.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 24,
+        "tagPrefix": "comic-genre/"
+      }
+    },
+    {
+      "id": "nyx-scans",
+      "title": "Nyx Scans",
+      "domain": "nyxscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "iken",
+      "kind": "Iken API",
+      "script": "engines/iken.js"
+    },
+    {
+      "id": "omega-scans",
+      "title": "Omega Scans",
+      "domain": "omegascans.org",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "heancms",
+      "kind": "HeanCMS API",
+      "script": "engines/heancms.js"
+    },
+    {
+      "id": "panda-chaika",
+      "title": "Panda Chaika",
+      "domain": "panda.chaika.moe",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API · archives",
+      "script": "sites/panda-chaika.js"
+    },
+    {
+      "id": "petrotech-society",
+      "title": "Petrotech Society",
+      "domain": "www.petrotechsociety.org",
+      "locale": "en",
+      "nsfw": true,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 10,
+        "postReq": true
+      }
+    },
+    {
+      "id": "pornhwa",
+      "title": "Pornhwa",
+      "domain": "pornhwa.me",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "pornhwa",
+      "kind": "Pornhwa engine",
+      "script": "engines/pornhwa.js",
+      "params": {
+        "seriesPath": "/read/",
+        "pageSize": 40,
+        "listPath": "/lists",
+        "pageStyle": "path",
+        "genreBrowse": true
+      }
+    },
+    {
+      "id": "pornhwa-pro",
+      "title": "Pornhwa (pro)",
+      "domain": "pornhwa.pro",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "pornhwa",
+      "kind": "Pornhwa engine",
+      "script": "engines/pornhwa.js",
+      "params": {
+        "seriesPath": "/manhwa/",
+        "pageSize": 18,
+        "listPath": "/manhwa-list",
+        "pageStyle": "query",
+        "typeBrowse": true
+      }
+    },
+    {
+      "id": "project-suki",
+      "title": "Project Suki",
+      "domain": "projectsuki.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/project-suki.js"
+    },
+    {
+      "id": "qi-scans",
+      "title": "Qi Scans",
+      "domain": "qimanga.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "ezmanhwa",
+      "kind": "EZmanhwa API",
+      "script": "engines/ezmanhwa.js"
+    },
+    {
+      "id": "rackus-reads",
+      "title": "Rackus Reads",
+      "domain": "rackusreads.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangareader",
+      "kind": "MangaReader engine",
+      "script": "engines/mangareader.js",
+      "params": {
+        "pageSize": 30
+      }
+    },
+    {
+      "id": "read-comics-online",
+      "title": "Read Comics Online",
+      "domain": "readcomicsonline.ru",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "site",
+      "kind": "MMRCMS engine",
+      "script": "sites/readcomicsonline.js"
+    },
+    {
+      "id": "read-manga",
+      "title": "Read Manga",
+      "domain": "readmanga.cc",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/read-manga.js"
+    },
+    {
+      "id": "rokari-comics",
+      "title": "Rokari Comics",
+      "domain": "rokaricomics.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangareader",
+      "kind": "MangaReader engine",
+      "script": "engines/mangareader.js",
+      "params": {
+        "selectChapter": "#chapterlist > ul > li:has(a[href])"
+      }
+    },
+    {
+      "id": "schale-network",
+      "title": "Schale Network",
+      "domain": "niyaniya.moe",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API · reading check",
+      "script": "sites/schale-network.js"
+    },
+    {
+      "id": "seinagi",
+      "title": "Seinagi",
+      "domain": "reader.seinagi.org.es",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "foolslide",
+      "kind": "FoolSlide engine",
+      "script": "engines/foolslide.js",
+      "params": {
+        "paginated": false
+      }
+    },
+    {
+      "id": "setsu-scans",
+      "title": "Setsu Scans",
+      "domain": "setsuscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "shojo-scans",
+      "title": "Shojo Scans",
+      "domain": "violetmanga.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "mangareader",
+      "kind": "MangaReader engine",
+      "script": "engines/mangareader.js",
+      "params": {
+        "listUrl": "/comics"
+      }
+    },
+    {
+      "id": "sleepy-translations",
+      "title": "Sleepy Translations",
+      "domain": "sleepytranslations.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 16,
+        "tagPrefix": "genre/",
+        "listUrl": "series/"
+      }
+    },
+    {
+      "id": "stone-scape",
+      "title": "Stone Scape",
+      "domain": "stonescape.xyz",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/stone-scape.js"
+    },
+    {
+      "id": "toon-18x",
+      "title": "Toon 18x",
+      "domain": "toon18x.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/toon-18x.js"
+    },
+    {
+      "id": "toon-god",
+      "title": "Toon God",
+      "domain": "www.toongod.org",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 18,
+        "dateFormat": "d MMM yyyy",
+        "tagPrefix": "webtoon-genre/",
+        "listUrl": "webtoon/",
+        "withoutAjax": true
+      }
+    },
+    {
+      "id": "toon-top",
+      "title": "Toon Top",
+      "domain": "toontop.io",
+      "locale": "en",
+      "nsfw": true,
+      "status": "live",
+      "engine": "mangak",
+      "kind": "MangaK engine",
+      "script": "engines/mangak.js"
+    },
+    {
+      "id": "toonily",
+      "title": "Toonily",
+      "domain": "toonily.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "blocked",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 18,
+        "dateFormat": "MMMM dd, yyyy",
+        "tagPrefix": "genre/",
+        "listUrl": "webtoon/"
+      }
+    },
+    {
+      "id": "toonizy",
+      "title": "Toonizy",
+      "domain": "toonizy.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 24,
+        "dateFormat": "MMM d, yy",
+        "listUrl": "webtoon/"
+      }
+    },
+    {
+      "id": "tritinia",
+      "title": "Tritinia",
+      "domain": "tritinia.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js"
+    },
+    {
+      "id": "vortex-scans",
+      "title": "Vortex Scans",
+      "domain": "vortexscans.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "iken",
+      "kind": "Iken API",
+      "script": "engines/iken.js"
+    },
+    {
+      "id": "voyce-me",
+      "title": "Voyce Me",
+      "domain": "www.voyce.me",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "GraphQL API",
+      "script": "sites/voyce-me.js"
+    },
+    {
+      "id": "web-dex-scans",
+      "title": "Web Dex Scans",
+      "domain": "webdexscans.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "JSON API",
+      "script": "sites/web-dex-scans.js"
+    },
+    {
+      "id": "webtoon-club",
+      "title": "Webtoon Club",
+      "domain": "webtoonclub.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/webtoon-club.js"
+    },
+    {
+      "id": "webtoon-scan",
+      "title": "Webtoon Scan",
+      "domain": "webtoonscan.org",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "tagPrefix": "genre/",
+        "listUrl": "manhwa/"
+      }
+    },
+    {
+      "id": "webtoon-xyz",
+      "title": "Webtoon XYZ",
+      "domain": "www.webtoon.xyz",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 20,
+        "dateFormat": "d MMM yyyy",
+        "tagPrefix": "webtoon-genre/",
+        "listUrl": "read/"
+      }
+    },
+    {
+      "id": "webtoons",
+      "title": "Webtoons",
+      "domain": "www.webtoons.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "official platform",
+      "script": "sites/webtoons.js"
+    },
+    {
+      "id": "weeb-central",
+      "title": "Weeb Central",
+      "domain": "weebcentral.com",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/weeb-central.js"
+    },
+    {
+      "id": "x-bato",
+      "title": "X Bato",
+      "domain": "bato1.co.uk",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/x-bato.js"
+    },
+    {
+      "id": "x-comic",
+      "title": "X Comic",
+      "domain": "comik.to",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "site",
+      "kind": "web scraper",
+      "script": "sites/x-comic.js"
+    },
+    {
+      "id": "yaoi-scan",
+      "title": "Yaoi Scan",
+      "domain": "yaoiscan.com",
+      "locale": "en",
+      "nsfw": true,
+      "status": "challenge",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "pageSize": 20
+      }
+    },
+    {
+      "id": "zin-manga",
+      "title": "Zin Manga",
+      "domain": "www.zinmanga.net",
+      "locale": "en",
+      "nsfw": false,
+      "status": "live",
+      "engine": "madara",
+      "kind": "Madara engine",
+      "script": "engines/madara.js",
+      "params": {
+        "dateFormat": "MM/dd/yyyy",
+        "withoutAjax": true,
+        "variant": "zin"
+      }
     }
   ]
 }
