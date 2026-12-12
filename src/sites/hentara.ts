@@ -10,7 +10,7 @@ import {
   text,
 } from "hondana";
 import { get, intOf, isObject, type JsonObject, nonEmptyStr, objects, strings, strOf } from "../lib/json";
-import { queryText, uniqueBy } from "../lib/text";
+import { cmp, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl } from "../lib/url";
 
 /**
@@ -48,10 +48,6 @@ function popularRank(index: unknown): Map<string, number> {
 
 function updated(comic: JsonObject): string {
   return strOf(comic, "updated_at") ?? "";
-}
-
-function cmp<T extends string | number>(a: T, b: T): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 export default defineSource((ctx) => {

@@ -14,8 +14,8 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
-import { PAGE_FETCH_LIMIT, settleAll, settleChunked, unwrap } from "../lib/async";
-import { formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
+import { PAGE_FETCH_LIMIT, chunked, join2 } from "../lib/async";
+import { cmp, formatNumber, parseF32, parseInt32, uniqueBy } from "../lib/text";
 import { queryItemEncode } from "../lib/url";
 
 /**
@@ -55,7 +55,7 @@ function objectsOpt(v: unknown): JsonObject[] | null {
 }
 
 /** Keys in alphabetical order (the Rust side's maps are sorted). */
-const sortedKeys = (o: JsonObject): string[] => Object.keys(o).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+const sortedKeys = (o: JsonObject): string[] => Object.keys(o).sort(cmp);
 
 function localizedString(dict: unknown): string | undefined {
   if (!isObject(dict)) return undefined;
@@ -281,14 +281,9 @@ export default defineSource((ctx) => {
     const rawTotal = numOf(first, "total");
     const total = rawTotal !== undefined && Number.isInteger(rawTotal) ? rawTotal : 0;
     if (step > 0 && step < total) {
-      const urls: string[] = [];
-      for (let k = 1; k < 50 && k * step < total; k++) urls.push(feedUrl(k * step));
-      const results = await settleChunked(
-        urls.map((u) => () => http.getJson(u, API_HEADERS)),
-        PAGE_FETCH_LIMIT,
-      );
-      for (const r of results) {
-        const json = unwrap(r);
+      const tasks: (() => Promise<unknown>)[] = [];
+      for (let k = 1; k < 50 && k * step < total; k++) tasks.push(() => http.getJson(feedUrl(k * step), API_HEADERS));
+      for (const json of await chunked(tasks, PAGE_FETCH_LIMIT)) {
         for (const c of objectsOpt(get(json, "data")) ?? []) {
           const parsed = parseChapter(c);
           if (parsed !== undefined) chapters.push(parsed);
@@ -346,11 +341,7 @@ export default defineSource((ctx) => {
       announceImageHeaders();
       const mangaId = manga.url;
       const url = `https://${API_DOMAIN}/manga/${mangaId}?includes[]=cover_art&includes[]=author&includes[]=tag`;
-      const [detailsResult, chaptersResult] = await settleAll<unknown>([
-        http.getJson(url, API_HEADERS),
-        fetchAllChapters(mangaId),
-      ]);
-      const json = unwrap(detailsResult as NonNullable<typeof detailsResult>);
+      const [json, chapters] = await join2(http.getJson(url, API_HEADERS), fetchAllChapters(mangaId));
       const data = get(json, "data");
       if (!isObject(data)) throw errors.parse("Invalid MangaDex details response");
       const attributes = get(data, "attributes");
@@ -361,7 +352,6 @@ export default defineSource((ctx) => {
       const isNsfw = strOf(attrs, "contentRating") === "pornographic";
       const coverUrl = extractCoverUrl(mangaId, relationships);
       const status = strOf(attrs, "status");
-      const chapters = unwrap(chaptersResult as NonNullable<typeof chaptersResult>) as ChapterInput[];
       return {
         url: manga.url,
         title: manga.title,
@@ -399,7 +389,7 @@ export default defineSource((ctx) => {
       const data = objectsOpt(get(json, "data"));
       if (data === null) return { availableTags: [] };
       const tags = data.map(tagOf).filter((t): t is Tag => t !== undefined);
-      tags.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+      tags.sort((a, b) => cmp(a.title, b.title));
       for (const [key, title] of DEMOGRAPHICS) {
         tags.push({ id: `${DEMOGRAPHIC_PREFIX}${key}`, title: `${title} (demographic)` });
       }

@@ -14,7 +14,7 @@ import {
 } from "hondana";
 import { strOf } from "../lib/json";
 import { attrOpt, textOpt } from "../lib/dom";
-import { parseF32, queryText, uniqueBy } from "../lib/text";
+import { cmp, parseF32, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 const TYPES: ContentType[] = ["MANGA", "MANHWA", "MANHUA"];
@@ -67,10 +67,9 @@ export default defineSource((ctx) => {
     const q = queryText(filter);
     if (q !== undefined) query.push(`q=${urlEncode(q)}`);
     // One parameter per genre, all required.
-    const byteSort = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-    const ids = filter.tags.map((t) => t.id).sort(byteSort);
+    const ids = filter.tags.map((t) => t.id).sort(cmp);
     query.push(...ids.map((id) => `include_genres=${urlEncode(id)}`));
-    const excluded = filter.tagsExclude.map((t) => t.id).sort(byteSort);
+    const excluded = filter.tagsExclude.map((t) => t.id).sort(cmp);
     query.push(...excluded.map((id) => `exclude_genres=${urlEncode(id)}`));
     // A single-choice select.
     for (const t of filter.contentTypes) {

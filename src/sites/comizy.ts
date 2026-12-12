@@ -4,7 +4,6 @@ import {
   errors,
   http,
   text,
-  type ChapterInput,
   type ContentType,
   type ListFilter,
   type MangaInput,
@@ -12,6 +11,7 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
+import { chaptersOldestFirst } from "../lib/chapters";
 import { get, intOf, isObject, objects, strings, strOf, trimmedStr } from "../lib/json";
 import { queryText, uniqueBy } from "../lib/text";
 import { urlEncode, urlPath } from "../lib/url";
@@ -185,19 +185,11 @@ export default defineSource((ctx) => {
           date: dateRaw === undefined ? 0 : dates.parseIso(dateRaw),
         });
       }
-      const chapters: ChapterInput[] = uniqueBy(parsed, (r) => r.url)
-        .reverse()
-        .map((r, index) => {
-          const position = index + 1;
-          const fromName = text.chapterNumberInUrl(r.name);
-          const fromUrl = text.chapterNumberInUrl(r.url);
-          return {
-            url: r.url,
-            name: r.name === "" ? `Chapter ${position}` : r.name,
-            number: fromName > 0 ? fromName : fromUrl > 0 ? fromUrl : position,
-            uploadDate: r.date,
-          };
-        });
+      const chapters = chaptersOldestFirst(uniqueBy(parsed, (r) => r.url), "Chapter", (url, name) => {
+        const fromName = text.chapterNumberInUrl(name);
+        const fromUrl = text.chapterNumberInUrl(url);
+        return fromName > 0 ? fromName : fromUrl > 0 ? fromUrl : null;
+      });
 
       const people = names(get(title, "authors")).filter((a) => a.toLowerCase() !== "updating");
       const typeSlug = strOf(get(title, "type"), "slug");

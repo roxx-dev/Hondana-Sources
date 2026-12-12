@@ -40,9 +40,17 @@ export async function settleChunked<T>(tasks: (() => Promise<T>)[], limit: numbe
   return out;
 }
 
-/** Runs `tasks` at most `limit` at a time, results in order; the first error (in order) is thrown. */
+/**
+ * Runs `tasks` at most `limit` at a time, results in order. The first error (in order) is thrown once
+ * its chunk has settled; later chunks are not started.
+ */
 export async function chunked<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> {
-  return (await settleChunked(tasks, limit)).map(unwrap);
+  const out: T[] = [];
+  const step = Math.max(1, limit);
+  for (let i = 0; i < tasks.length; i += step) {
+    out.push(...(await joinAll(tasks.slice(i, i + step).map((t) => t()))));
+  }
+  return out;
 }
 
 /** One holder at a time; waiters run in order. */

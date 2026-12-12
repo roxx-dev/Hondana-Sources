@@ -2,7 +2,6 @@ import {
   defineSource,
   dates,
   errors,
-  html,
   http,
   log,
   text,
@@ -19,8 +18,9 @@ import {
 } from "hondana";
 import { get, idKey, intOf, isObject, numOf, objects, strOf } from "../../lib/json";
 import { errorKind } from "../../lib/errors";
-import { balancedSlice, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
+import { balancedSlice, cmp, formatNumber, nonEmpty, uniqueBy } from "../../lib/text";
 import { seriesChapterSlugs, seriesSlugIn, urlEncode } from "../../lib/url";
+import { fetchDoc } from "../../lib/dom";
 
 /**
  * Iken (Next.js reader): a JSON API for lists and chapters; pages from the API or the Next.js payload.
@@ -249,8 +249,7 @@ export default defineSource((ctx) => {
         log.info(`iken chapter API failed host=${apiDomain()} — using the reader page: ${e instanceof Error ? e.message : String(e)}`);
       }
       const url = ctx.absoluteUrl(chapter.url);
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       if (doc.exists("svg.lucide-lock")) throw lockedError();
       const fromPayload = imagesFromNextPayload(doc.scripts());
       if (fromPayload !== undefined && fromPayload.length > 0) return fromPayload.map((u): PageInput => ({ url: u }));
@@ -279,7 +278,7 @@ export default defineSource((ctx) => {
       unique.sort((a, b) => {
         const x = a.title.toLowerCase();
         const y = b.title.toLowerCase();
-        return x < y ? -1 : x > y ? 1 : 0;
+        return cmp(x, y);
       });
       return { availableTags: unique, availableStates: STATES, availableContentTypes: TYPES };
     },

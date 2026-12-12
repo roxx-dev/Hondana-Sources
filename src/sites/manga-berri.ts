@@ -1,4 +1,4 @@
-import { dates, defineSource, text, type Element, type MangaInput, type Tag } from "hondana";
+import { dates, defineSource, text, type MangaInput, type Tag } from "hondana";
 import { type ChapterRow, chaptersOldestFirst } from "../lib/chapters";
 import { fetchDoc, textOpt } from "../lib/dom";
 import { queryText, uniqueBy } from "../lib/text";

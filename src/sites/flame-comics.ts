@@ -12,7 +12,7 @@ import {
 } from "hondana";
 import { get, idKey, intOf, isObject, type JsonObject, numOf, objects, strings, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
-import { formatNumber, uniqueBy } from "../lib/text";
+import { cmp, formatNumber, parseF32, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl } from "../lib/url";
 
 /**
@@ -49,12 +49,6 @@ function contentType(kind: string): ContentType | undefined {
 
 /** Case-insensitive title order (case-folded; no locale collation). */
 const sortTitle = (entry: JsonObject): string => (strOf(entry, "title") ?? "").toLowerCase();
-
-const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-
-function parseF32(s: string): number | undefined {
-  return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Math.fround(Number(s)) : undefined;
-}
 
 /** The reader's images: a map keyed by page index ("0", "1", …) or a plain array. */
 function imageNames(images: unknown): string[] {
@@ -217,7 +211,7 @@ export default defineSource((ctx) => {
       } else {
         // Unranked (0) last either way.
         const rank = (e: JsonObject) => (number(e, "popularityRank") !== 0 ? number(e, "popularityRank") : Infinity);
-        items.sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
+        items.sort((a, b) => cmp(rank(a), rank(b)));
         if (order === "POPULARITY_ASC") {
           let ranked = items.findIndex((e) => rank(e) === Infinity);
           if (ranked < 0) ranked = items.length;
@@ -252,7 +246,7 @@ export default defineSource((ctx) => {
           uploadDate: released === undefined ? 0 : Math.trunc(released * 1000),
         });
       }
-      chapters.sort((a, b) => (a.number < b.number ? -1 : a.number > b.number ? 1 : 0));
+      chapters.sort((a, b) => cmp(a.number, b.number));
 
       return {
         url: manga.url,

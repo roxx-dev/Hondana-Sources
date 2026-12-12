@@ -28,12 +28,14 @@ import {
   type SourceContext,
   type Tag,
 } from "hondana";
+import { chapterParagraphs } from "../../lib/chapters";
 import { errorKind } from "../../lib/errors";
 import { isObject } from "../../lib/json";
-import { parseF32, parseUsize, sliceBetween, uniqueBy } from "../../lib/text";
+import { nonEmpty, parseF32, parseUsize, sliceBetween, uniqueBy } from "../../lib/text";
 import { urlEncode } from "../../lib/url";
 import { DEX_CAPABILITIES, DEX_CONTENT_TYPES, DEX_SORT_ORDERS, DEX_STATES, createDexSession } from "./dex";
 import { ZIN_STATES, loadChapters as loadZinChapters, zinStatusSlug } from "./zinmanga";
+import { attrOpt, fetchDoc, ownTextOpt, textOpt } from "../../lib/dom";
 
 const SELECT_STATE =
   "div.post-content_item:contains(Status), div.post-content_item:contains(Statut), " +
@@ -122,11 +124,14 @@ function readSettings(params: Readonly<Record<string, unknown>>): Settings {
 // ----------------------------------------------------------------------------------------------
 // Small helpers
 
-const nonEmpty = (s: string): string | undefined => (s === "" ? undefined : s);
-const textOpt = (e: Element | null | undefined): string | undefined => (e ? nonEmpty(e.text()) : undefined);
-const ownTextOpt = (e: Element | null | undefined): string | undefined => (e ? nonEmpty(e.ownText()) : undefined);
-const attrOpt = (e: Element | null | undefined, name: string): string | undefined =>
-  e ? nonEmpty(e.attr(name)) : undefined;
+/** The page after the host's browser ran its scripts; null when it can't. */
+async function renderedOrNull(url: string): Promise<Document | null> {
+  try {
+    return await http.renderedHtml(url);
+  } catch {
+    return null;
+  }
+}
 
 /** The slug in a `?genre=<slug>` link. */
 function genreQuery(href: string): string | undefined {
@@ -183,17 +188,6 @@ function pageUrlsFromDecrypted(decrypted: string): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s !== "");
-}
-
-/** A novel chapter's prose: the `<p>` texts, or the whole text; `undefined` below 200 characters. */
-function chapterParagraphs(root: Element): string[] | undefined {
-  let paragraphs = root.select("p").map((p) => nonEmpty(p.text())).filter((t): t is string => t !== undefined);
-  if (paragraphs.length === 0) {
-    const whole = nonEmpty(root.text());
-    if (whole !== undefined) paragraphs = [whole];
-  }
-  const total = paragraphs.reduce((n, p) => n + Array.from(p).length, 0);
-  return total >= 200 ? paragraphs : undefined;
 }
 
 /** Whether `filter` is the empty filter (Rust `ListFilter::default()`). */
@@ -464,7 +458,7 @@ export default defineSource((ctx: SourceContext) => {
   async function searchPageListsNothing(order: SortOrder): Promise<boolean> {
     const url = searchUrl(0, order, EMPTY_FILTER);
     try {
-      return parseMangaList(html.parse(await http.getText(url), url)).length === 0;
+      return parseMangaList(await fetchDoc(url)).length === 0;
     } catch (_) {
       return true;
     }
@@ -821,12 +815,7 @@ export default defineSource((ctx: SourceContext) => {
       if (jsonPages !== undefined && jsonPages.length > 0) return jsonPages;
       if (doc.exists(SELECT_REQUIRED_LOGIN)) throw errors.authRequired();
     }
-    let rendered: Document | null = null;
-    try {
-      rendered = await http.renderedHtml(fullUrl);
-    } catch (_) {
-      rendered = null;
-    }
+    const rendered = await renderedOrNull(fullUrl);
     if (rendered !== null) {
       const pages = extractPages(rendered);
       if (pages !== undefined && pages.length > 0) return pages;
@@ -892,14 +881,14 @@ export default defineSource((ctx: SourceContext) => {
     // The mbk theme shows its genre block only on genre pages.
     const page = s.mbkTheme ? "manga-genre/romance/" : s.listUrl;
     const url = `https://${ctx.domain()}/${page}`;
-    const tags = listingTags(html.parse(await http.getText(url), url));
+    const tags = listingTags(await fetchDoc(url));
     if (tags.length >= 10 || s.plainListing) return tags;
     // Few or no genre links on the catalogue (sleepytranslations.com, hentaixyuri.com): the search
     // form lists them all.
     const searchPage = `https://${ctx.domain()}/?s=&post_type=wp-manga`;
     let doc: Document;
     try {
-      doc = html.parse(await http.getText(searchPage), searchPage);
+      doc = await fetchDoc(searchPage);
     } catch (_) {
       return tags;
     }
@@ -1050,12 +1039,7 @@ export default defineSource((ctx: SourceContext) => {
         // A JS-gated catalogue: retry through the browser.
         log.info(`list parse: 0 items on FIRST page host=${domain} — retrying through the web view`);
         const renderUrl = staticListUrl(page, order, filter);
-        let rendered: Document | null = null;
-        try {
-          rendered = await http.renderedHtml(renderUrl);
-        } catch (_) {
-          rendered = null;
-        }
+        const rendered = await renderedOrNull(renderUrl);
         if (rendered !== null) items = parseMangaList(rendered);
       }
       return items;
@@ -1064,7 +1048,7 @@ export default defineSource((ctx: SourceContext) => {
     async getDetails(manga): Promise<MangaInput> {
       const domain = ctx.domain();
       const pageUrl = ctx.absoluteUrl(manga.url);
-      const doc = html.parse(await http.getText(pageUrl), pageUrl);
+      const doc = await fetchDoc(pageUrl);
 
       const needsAsync = !doc.exists(SELECT_TEST_ASYNC);
       const href = attrOpt(doc.first("head meta[property='og:url']"), "content") ?? manga.url;
@@ -1098,7 +1082,7 @@ export default defineSource((ctx: SourceContext) => {
           .join("\n"),
       );
       // The chapter list on the page itself, when it isn't loaded separately.
-      let onPage = needsAsync ? undefined : pageChapterRows(doc);
+      const onPage = needsAsync ? undefined : pageChapterRows(doc);
 
       let chapters: ChapterInput[] = [];
       if (isZin) {
@@ -1110,24 +1094,13 @@ export default defineSource((ctx: SourceContext) => {
         }
       }
       if (chapters.length === 0) {
-        if (onPage !== undefined) {
-          const taken = onPage;
-          onPage = undefined;
-          chapters = await completeChapters(taken);
-        } else {
-          chapters = await loadChapters(href, postId);
-        }
+        chapters = onPage !== undefined ? await completeChapters(onPage) : await loadChapters(href, postId);
       }
       // Nothing from the page or AJAX usually means chapters render client-side.
       if (chapters.length === 0) {
         log.info(`no chapters in static/AJAX HTML host=${domain} — retrying with rendered page`);
         const renderUrl = ctx.absoluteUrl(href);
-        let rendered: Document | null = null;
-        try {
-          rendered = await http.renderedHtml(renderUrl);
-        } catch (_) {
-          rendered = null;
-        }
+        const rendered = await renderedOrNull(renderUrl);
         if (rendered !== null) chapters = await completeChapters(pageChapterRows(rendered));
       }
 

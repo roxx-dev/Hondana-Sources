@@ -14,8 +14,8 @@ import {
 } from "hondana";
 import { noImages } from "../lib/chapters";
 import { arrOf, get, intOf } from "../lib/json";
-import { capitalized, cmpStr, trimSpaces, uniqueBy } from "../lib/text";
-import { hostOf, toAbsoluteUrl, urlEncode } from "../lib/url";
+import { capitalized, cmp, trimSpaces, uniqueBy } from "../lib/text";
+import { hostOf, urlEncode } from "../lib/url";
 
 /**
  * SchaleNetwork (niyaniya.moe): a JSON API. Reading needs the site's `crt` token, issued after a check
@@ -169,7 +169,7 @@ export default defineSource((ctx) => {
         }
       }
       const tags: Tag[] = uniqueBy(names, (n) => n).map((name) => ({ id: name, title: capitalized(name) }));
-      tags.sort((a, b) => cmpStr(a.title.toLowerCase(), b.title.toLowerCase()));
+      tags.sort((a, b) => cmp(a.title.toLowerCase(), b.title.toLowerCase()));
       return { availableTags: tags, availableContentTypes: TYPES };
     },
 

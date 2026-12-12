@@ -12,7 +12,7 @@ import {
   type Tag,
 } from "hondana";
 import { arrOf, get, intOf, nonEmptyStr, numOf, strOf } from "../lib/json";
-import { formatNumber, spaced, uniqueBy } from "../lib/text";
+import { cmp, formatNumber, spaced, uniqueBy } from "../lib/text";
 import { urlEncode } from "../lib/url";
 
 /**
@@ -121,7 +121,7 @@ export default defineSource((ctx) => {
         uploadDate: published === undefined ? 0 : dates.parseIso(published),
       });
     }
-    return out.sort((a, b) => (a.number < b.number ? -1 : a.number > b.number ? 1 : 0));
+    return out.sort((a, b) => cmp(a.number, b.number));
   }
 
   return {

@@ -6,11 +6,10 @@ import {
   text,
   type ChapterInput,
   type Document,
-  type Element,
   type MangaInput,
   type Tag,
 } from "hondana";
-import { get, isObject, parseJsonBytes, strOf } from "../lib/json";
+import { isObject, parseJsonBytes, strOf } from "../lib/json";
 import { strictBase64Decode } from "../lib/codec";
 import { fetchDoc, textOpt } from "../lib/dom";
 import { queryText, uniqueBy } from "../lib/text";

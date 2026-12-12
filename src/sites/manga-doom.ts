@@ -12,8 +12,8 @@ import {
   type Tag,
 } from "hondana";
 import { noImages } from "../lib/chapters";
-import { attrOpt, ownTextOpt, textOpt } from "../lib/dom";
-import { cmpStr, parseF32, queryText, uniqueBy } from "../lib/text";
+import { attrOpt, fetchDoc, linkTags, ownTextOpt, textOpt } from "../lib/dom";
+import { cmp, parseF32, queryText, uniqueBy } from "../lib/text";
 import { linkParts, toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -132,7 +132,7 @@ export default defineSource((ctx) => {
       }
       if (order === "UPDATED") {
         const url = `${base}/latest-chapters/${page}`;
-        const doc = html.parse(await http.getText(url), url);
+        const doc = await fetchDoc(url);
         const items: MangaInput[] = [];
         for (const dl of doc.select("div.manga_updates dl")) {
           const a = dl.first("dt a");
@@ -147,7 +147,7 @@ export default defineSource((ctx) => {
 
     async getDetails(manga) {
       const url = toAbsoluteUrl(manga.url, ctx.domain());
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const info = doc.first("div.manga-info");
 
       const fields = new Map<string, Element>();
@@ -161,12 +161,7 @@ export default defineSource((ctx) => {
         return t === undefined || t === "-" ? null : t;
       };
 
-      const tags: Tag[] = [];
-      for (const a of fields.get("categories")?.select("a") ?? []) {
-        const key = text.lastPathSegment(a.attr("href"));
-        const title = textOpt(a);
-        if (key !== "" && title !== undefined) tags.push({ id: key, title });
-      }
+      const tags = linkTags(fields.get("categories")?.select("a") ?? []);
       const paths = doc
         .select("ul.chapter-list li a")
         .map((a) => attrOpt(a, "href"))
@@ -179,7 +174,7 @@ export default defineSource((ctx) => {
           return { url: path, name: `Chapter ${segment}`, number: parseF32(segment) ?? index + 1 };
         });
 
-      const authors = [...new Set([field("author"), field("artist")].filter((x): x is string => x !== null))].sort(cmpStr);
+      const authors = [...new Set([field("author"), field("artist")].filter((x): x is string => x !== null))].sort(cmp);
       const out: MangaInput = {
         url: manga.url,
         title: textOpt(info?.first("h5.widget-heading")) ?? manga.title,
@@ -199,7 +194,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain) + "/all-pages";
-      const doc: Document = html.parse(await http.getText(url), url);
+      const doc: Document = await fetchDoc(url);
       const images = doc
         .select("img.img-responsive")
         .map((i) => i.absUrl("src"))
@@ -217,7 +212,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/all-genres`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const seen = new Set<string>();
       const tags: Tag[] = [];
       for (const a of doc.select("a[href*=/category/]")) {
@@ -228,7 +223,7 @@ export default defineSource((ctx) => {
         if (name === undefined) continue;
         tags.push({ id: key, title: name });
       }
-      tags.sort((a, b) => cmpStr(a.title, b.title));
+      tags.sort((a, b) => cmp(a.title, b.title));
       return { availableTags: tags };
     },
   };

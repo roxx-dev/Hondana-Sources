@@ -13,9 +13,10 @@ import {
   type SortOrder,
   type Tag,
 } from "hondana";
+import { chaptersOldestFirst } from "../lib/chapters";
 import { PAGE_FETCH_LIMIT, settleChunked, unwrap } from "../lib/async";
 import { parseRfc2822 } from "../lib/dates";
-import { parseF32, parseF64, uniqueBy } from "../lib/text";
+import { cmp, parseF32, parseF64, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 import { textOpt } from "../lib/dom";
 
@@ -406,12 +407,9 @@ export default defineSource((ctx) => {
         if (addPage(body, urls[i] as string) === 0 || rows.length >= source.count) break;
       }
     }
-    return rows.reverse().map((row, index) => ({
-      url: row.url,
-      name: row.name === "" ? `Chapter ${index + 1}` : row.name,
-      number: keyedChapterNumber(row.name) ?? index + 1,
+    return chaptersOldestFirst(rows, "Chapter", (_, name) => keyedChapterNumber(name)).map((chapter) => ({
+      ...chapter,
       scanlator: source.group ?? null,
-      uploadDate: row.date,
     }));
   }
 
@@ -436,7 +434,7 @@ export default defineSource((ctx) => {
       const kept = pairs.filter(([slug]) => !TYPE_SLUGS.includes(slug) && !ADULT_RATINGS.includes(slug));
       const tags: Tag[] = uniqueBy(kept, (p) => p[0]).map(([slug, name]) => ({ id: slug, title: name }));
       const key = (t: Tag) => t.title.toLowerCase();
-      tags.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+      tags.sort((a, b) => cmp(key(a), key(b)));
       return {
         availableTags: tags,
         availableLocales: LOCALES,

@@ -330,25 +330,24 @@ export default defineSource((ctx) => {
       const body = await http.getText(url);
       const notice = unreadable(body);
       if (notice !== undefined) throw notice;
-      {
-        const doc = html.parse(body, url);
-        // `<img uid="…">` against the CDN named in a script as `realUrl = \`https://…\``.
-        const cdn = cdnHost(doc.scripts());
-        if (cdn !== undefined) {
-          const pages: PageInput[] = [];
-          for (const img of doc.select("#pages > img")) {
-            const uid = nonEmpty(img.attr("uid"));
-            if (uid !== undefined) pages.push({ url: `${cdn}/${uid}` });
-          }
-          if (pages.length > 0) return pages;
-        }
+      const doc = html.parse(body, url);
+      const imgs = doc.select("#pages > img");
+      // `<img uid="…">` against the CDN named in a script as `realUrl = \`https://…\``.
+      const cdn = cdnHost(doc.scripts());
+      if (cdn !== undefined) {
         const pages: PageInput[] = [];
-        for (const img of doc.select("#pages > img")) {
-          const src = img.imageSrc();
-          if (src !== null) pages.push({ url: ctx.absoluteUrl(src) });
+        for (const img of imgs) {
+          const uid = nonEmpty(img.attr("uid"));
+          if (uid !== undefined) pages.push({ url: `${cdn}/${uid}` });
         }
         if (pages.length > 0) return pages;
       }
+      const pages: PageInput[] = [];
+      for (const img of imgs) {
+        const src = img.imageSrc();
+        if (src !== null) pages.push({ url: ctx.absoluteUrl(src) });
+      }
+      if (pages.length > 0) return pages;
       // Astro forks (kencomics.com) hydrate client-side.
       const rendered = await http.renderedHtml(url);
       if (rendered !== null) {

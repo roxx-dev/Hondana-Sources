@@ -12,7 +12,7 @@ import {
 } from "hondana";
 import { get, isObject, numOf, objects, strOf } from "../../lib/json";
 import { attrOpt, textOpt } from "../../lib/dom";
-import { capitalizeFirst, trimSpaces, uniqueBy } from "../../lib/text";
+import { capitalizeFirst, cmp, trimSpaces, uniqueBy } from "../../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../../lib/url";
 
 const PAGE_SIZE = 24;
@@ -191,7 +191,7 @@ export default defineSource((ctx) => {
         if (name === undefined) continue;
         tags.push({ id: key, title: capitalizeFirst(name) });
       }
-      tags.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+      tags.sort((a, b) => cmp(a.title, b.title));
       return { availableTags: tags, availableStates: ["FINISHED"] };
     },
   };

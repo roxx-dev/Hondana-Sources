@@ -18,7 +18,7 @@ import {
 } from "hondana";
 import { parseF32, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, linkTags, textOpt } from "../lib/dom";
 
 /**
  * Manga Fox (fanfox.net). Pages come from the mobile "roll" reader (the desktop one packs them in
@@ -152,14 +152,6 @@ function rollPath(chapterUrl: string): string {
 }
 
 
-/** A genre link: the last path segment as the id, the link text as the title (neither empty). */
-function linkTag(a: Element): Tag | undefined {
-  const key = text.lastPathSegment(a.attr("href"));
-  if (key === "") return undefined;
-  const title = textOpt(a);
-  return title === undefined ? undefined : { id: key, title };
-}
-
 export default defineSource((ctx) => {
   // In the shared jar too: the host's session may drop a hand-set Cookie header.
   signals.setCookie(".fanfox.net", "isAdult", "1");
@@ -257,8 +249,7 @@ export default defineSource((ctx) => {
         url += `&st=${st}&type=${kind ?? 0}`;
         if (year !== undefined) url += `&released_method=eq&released=${year}`;
         if (author !== undefined) url += `&author_method=cw&author=${urlEncode(author)}`;
-        const body = await http.getText(url);
-        const doc = html.parse(body, url);
+        const doc = await fetchDoc(url);
         return parse(doc.select("ul.manga-list-4-list > li"));
       }
       let path = "/directory/";
@@ -283,8 +274,7 @@ export default defineSource((ctx) => {
           break;
       }
       const url = `https://${domain}${path}${suffix}`;
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       return parse(doc.select("ul.manga-list-1-list > li"));
     },
 
@@ -293,13 +283,7 @@ export default defineSource((ctx) => {
       const body = await http.getText(url, ADULT_COOKIE);
       const doc = html.parse(body, url);
 
-      const tags: Tag[] = uniqueBy(
-        doc
-          .select("p.detail-info-right-tag-list a")
-          .map(linkTag)
-          .filter((t): t is Tag => t !== undefined),
-        (t) => t.id,
-      );
+      const tags = uniqueBy(linkTags(doc.select("p.detail-info-right-tag-list a")), (t) => t.id);
       const authors = doc
         .select("p.detail-info-right-say a")
         .map((a) => textOpt(a))
@@ -344,13 +328,11 @@ export default defineSource((ctx) => {
 
     async getFilterOptions(): Promise<FilterOptions> {
       const url = `https://${ctx.domain()}/directory/`;
-      const body = await http.getText(url);
-      const doc = html.parse(body, url);
+      const doc = await fetchDoc(url);
       const STATUS_KEYS = ["updated", "completed", "ongoing", "directory"];
-      const tags = doc
-        .select("div.browse-bar-filter-list ul li a[title]")
-        .map(linkTag)
-        .filter((t): t is Tag => t !== undefined && !STATUS_KEYS.includes(t.id) && !HIDDEN_GENRES.includes(t.id));
+      const tags = linkTags(doc.select("div.browse-bar-filter-list ul li a[title]")).filter(
+        (t) => !STATUS_KEYS.includes(t.id) && !HIDDEN_GENRES.includes(t.id),
+      );
       return { availableTags: uniqueBy(tags, (t) => t.id), availableStates: STATES, availableContentTypes: TYPES };
     },
   };

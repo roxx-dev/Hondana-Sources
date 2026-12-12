@@ -15,7 +15,7 @@ import {
   type Tag,
 } from "hondana";
 import { get, isObject, numOf, strOf, type JsonObject } from "../lib/json";
-import { formatNumber, trimSpaces, uniqueBy } from "../lib/text";
+import { formatNumber, parseF64, trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -66,10 +66,6 @@ function assetUrl(raw: string, domain: string): string | undefined {
   const prefix = "/wp-content/uploads/";
   if (raw.startsWith(prefix)) return `https://cdn.${domain}/${raw.slice(prefix.length)}`;
   return toAbsoluteUrl(raw, domain);
-}
-
-function parseFloatStrict(s: string): number | undefined {
-  return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Number(s) : undefined;
 }
 
 function dateOf(value: unknown): number {
@@ -148,7 +144,7 @@ export default defineSource((ctx) => {
       ["author", "artist"].map((k) => strOf(row, k)).filter((s): s is string => s !== undefined && s !== ""),
       (s) => s,
     );
-    const ratingRaw = numOf(row, "rating") ?? (strOf(row, "rating") === undefined ? undefined : parseFloatStrict(strOf(row, "rating")!));
+    const ratingRaw = numOf(row, "rating") ?? (strOf(row, "rating") === undefined ? undefined : parseF64(strOf(row, "rating")!));
     const alt = strOf(row, "alternative_titles");
     const cover = strOf(row, "cover_url");
     const status = strOf(row, "status");

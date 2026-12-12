@@ -15,8 +15,8 @@ import {
 import { get, idKey, intOf, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked } from "../lib/async";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
-import { formatNumber, nonEmpty, toTitleCase, trimNonEmpty, uniqueBy } from "../lib/text";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
+import { cmp, formatNumber, nonEmpty, parseF32, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
 /** LikeManga (mgread.io), WordPress "Init Manga" theme: HTML lists, JSON search/details/chapters. */
@@ -127,7 +127,7 @@ export default defineSource((ctx) => {
       const domain = ctx.domain();
       let url = `https://${domain}/${listing}/`;
       if (page > 1) url += `page/${page}/`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const out: MangaInput[] = [];
       for (const card of doc.select("div.manga-item-grid")) {
         const a = card.first("h2 a");
@@ -135,7 +135,7 @@ export default defineSource((ctx) => {
         const title = textOpt(a);
         if (path === undefined || title === undefined) continue;
         const statText = textOpt(card.first(".manga-stats-bar span"))?.trim();
-        const stars = statText !== undefined && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(statText) ? Math.fround(Number(statText)) : undefined;
+        const stars = statText === undefined ? undefined : parseF32(statText);
         const cover = card.first("img")?.imageSrc() ?? undefined;
         const m = mangaOf(path, title, cover, stars === undefined ? -1 : Math.fround(stars / 5), domain);
         if (!isAnime(m.url)) out.push(m);
@@ -173,7 +173,7 @@ export default defineSource((ctx) => {
       const classList = Array.isArray(classes) && classes.every((c) => typeof c === "string") ? (classes as string[]) : [];
       const genreSlugs = classList.filter((c) => c.startsWith("genre-")).map((c) => c.slice("genre-".length));
       const tags = uniqueBy(
-        genreSlugs.map((s) => ({ id: s, title: toTitleCase(s.replace(/-/g, " ")) })),
+        genreSlugs.map((s) => ({ id: s, title: text.titleCase(s.replace(/-/g, " ")) })),
         (t) => t.id,
       );
       const rendered = (key: string): string | undefined => {
@@ -216,7 +216,7 @@ export default defineSource((ctx) => {
           uploadDate: created === undefined ? 0 : dates.parse("yyyy-MM-dd", [...created].slice(0, 10).join("")),
         });
       }
-      chapters.sort((a, b) => ((a.number ?? 0) < (b.number ?? 0) ? -1 : (a.number ?? 0) > (b.number ?? 0) ? 1 : 0));
+      chapters.sort((a, b) => cmp(a.number ?? 0, b.number ?? 0));
 
       const adult = genreSlugs.some((g) => ADULT_GENRES.includes(g));
       return {
@@ -232,7 +232,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // Lazy images carry `data-original-src`.
       const pages: string[] = [];
       for (const img of doc.select("#chapter-content img")) {

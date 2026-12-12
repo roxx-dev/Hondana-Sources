@@ -14,7 +14,7 @@ import {
 } from "hondana";
 import { get, intOf, isObject, type JsonObject, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 import { capitalized, nonEmpty, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
@@ -242,7 +242,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // Older chapters: `img.aligncenter` in `.entry-content`. Newer ones (late 2026, on
       // imgx.mghcdn.com) sit under random class names, alt "<Title> - chapter N - #K".
       const srcs = (css: string) =>

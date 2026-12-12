@@ -13,8 +13,8 @@ import {
 } from "hondana";
 import { joinAll } from "../lib/async";
 import { chaptersOldestFirst, noImages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
-import { cmpStr, queryText, uniqueBy } from "../lib/text";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
+import { cmp, queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -121,7 +121,7 @@ export default defineSource((ctx) => {
         if (page > 1) url += `?page=${page}`;
       }
 
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const out: MangaInput[] = [];
       for (const bx of doc.select("div.cartoon-box")) {
         // Titles sit in an h3, except on the completed list (h2).
@@ -148,7 +148,7 @@ export default defineSource((ctx) => {
     async getDetails(manga) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(manga.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
 
       const fields = new Map<string, Element>();
       for (const dt of doc.select("dl.movie-dl dt")) {
@@ -184,7 +184,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain) + "/all";
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const srcs = doc
         .select("img.chapter_img")
         .map((i) => i.imageSrc())
@@ -199,13 +199,13 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const tags: Tag[] = [];
       for (const a of doc.select("a[href$=-comic]")) {
         const t = tagOf(a);
         if (t && !NON_GENRES.includes(t.id)) tags.push(t);
       }
-      const unique = uniqueBy(tags, (t) => t.id).sort((a, b) => cmpStr(a.title, b.title));
+      const unique = uniqueBy(tags, (t) => t.id).sort((a, b) => cmp(a.title, b.title));
       return { availableTags: unique, availableStates: ["ONGOING", "FINISHED"] };
     },
   };

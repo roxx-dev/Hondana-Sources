@@ -13,7 +13,7 @@ import {
 import { numOf, strOf } from "../lib/json";
 import { attrOpt, textOpt } from "../lib/dom";
 import { balancedSlice, capitalizeFirst, parseF32, trimSpaces, uniqueBy } from "../lib/text";
-import { toAbsoluteUrl, urlEncode } from "../lib/url";
+import { queryItemEncode, toAbsoluteUrl } from "../lib/url";
 
 const PAGE_SIZE = 24;
 const ADULT_GENRES = ["adult", "erotica", "mature", "smut", "hentai"];
@@ -21,11 +21,7 @@ const STATES: MangaState[] = ["ONGOING", "FINISHED"];
 
 /** Left unescaped in a query value: RFC 3986 query characters, less `&` and `=`. */
 function queryValue(s: string): string {
-  let out = "";
-  for (const ch of s) {
-    out += /[A-Za-z0-9\-._~!$'()*+,;:@/?]/.test(ch) ? ch : urlEncode(ch);
-  }
-  return out;
+  return queryItemEncode(s).replace(/%2B/g, "+");
 }
 
 /** The RSC payload: every `self.__next_f.push([1,"…"])` string literal, decoded and joined. */

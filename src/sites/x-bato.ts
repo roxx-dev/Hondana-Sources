@@ -13,7 +13,7 @@ import {
   text,
 } from "hondana";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 import { formatNumber, trimNonEmpty, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode, urlPath } from "../lib/url";
 
@@ -118,7 +118,7 @@ export default defineSource((ctx) => {
     async getDetails(manga) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(manga.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
 
       // The latest 20, with relative dates.
       const recentDates = new Map<string, number>();
@@ -156,7 +156,7 @@ export default defineSource((ctx) => {
       const newest = recent[0];
       if (newest !== undefined) {
         const readerUrl = toAbsoluteUrl(newest, domain);
-        const reader = html.parse(await http.getText(readerUrl), readerUrl);
+        const reader = await fetchDoc(readerUrl);
         for (const o of reader.select("#chapter-dropdown option")) {
           const path = urlPath(o.attr("value"));
           if (path !== undefined) rows.push([path, textOpt(o)]);
@@ -185,7 +185,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // Numbered images only: banners share the container.
       const urls: string[] = [];
       for (const i of doc.select(".chapter-images-container .page img[data-number]")) {
@@ -198,7 +198,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/filter`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const tags: Tag[] = [];
       for (const input of doc.select("input[name='genre[]']")) {
         const key = attrOpt(input, "value");

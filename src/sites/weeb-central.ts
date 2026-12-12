@@ -14,7 +14,7 @@ import {
 } from "hondana";
 import { joinAll } from "../lib/async";
 import { noImages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 import { queryText, trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -125,7 +125,7 @@ export default defineSource((ctx) => {
 
     async getList(offset, order, filter) {
       const url = listUrl(offset, order, filter);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const domain = ctx.domain();
       const out: MangaInput[] = [];
       for (const article of doc.select("article")) {
@@ -192,7 +192,7 @@ export default defineSource((ctx) => {
       const rest = chapter.url.split("/chapters/");
       const id = (rest[rest.length - 1] ?? "").split("/")[0] ?? "";
       const url = `https://${domain}/chapters/${id}/images?is_prev=False&current_page=1&reading_style=long_strip`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const pages = doc
         .select("img")
         .map((i) => i.absUrl("src"))
@@ -203,7 +203,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/search`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       // The hidden "-value" input carries the tag name; the checkbox only 0/1.
       const names = doc
         .select("input[id^='tag-']")

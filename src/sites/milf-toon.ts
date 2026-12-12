@@ -9,7 +9,7 @@ import {
   type Tag,
 } from "hondana";
 import { arrOf, get, numOf, strOf, trimmedStr } from "../lib/json";
-import { queryText } from "../lib/text";
+import { cmp, queryText } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -146,7 +146,7 @@ export default defineSource((ctx) => {
         const t = tagOf(g);
         if (t !== null) tags.push(t);
       }
-      tags.sort((a, b) => (a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : 0));
+      tags.sort((a, b) => cmp(a.title.toLowerCase(), b.title.toLowerCase()));
       return { availableTags: tags, availableStates: STATES };
     },
   };

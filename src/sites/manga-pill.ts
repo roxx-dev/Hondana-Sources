@@ -1,7 +1,5 @@
 import {
   defineSource,
-  html,
-  http,
   text,
   type ContentType,
   type Document,
@@ -11,7 +9,7 @@ import {
   type Tag,
 } from "hondana";
 import { noImages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
 import { queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
@@ -132,10 +130,10 @@ export default defineSource((ctx) => {
       if (unfiltered) {
         if (offset > 0) return [];
         const url = `https://${ctx.domain()}/chapters`;
-        return parseRecent(html.parse(await http.getText(url), url));
+        return parseRecent(await fetchDoc(url));
       }
       const url = listUrl(offset, filter);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const domain = ctx.domain();
       return mergeCards(doc).map(({ href, title, cover }) => ({
         url: href,
@@ -147,7 +145,7 @@ export default defineSource((ctx) => {
 
     async getDetails(manga) {
       const url = toAbsoluteUrl(manga.url, ctx.domain());
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
 
       const tags: Tag[] = [...manga.tags];
       for (const a of doc.select("a[href*='genre=']")) {
@@ -178,7 +176,7 @@ export default defineSource((ctx) => {
     async getPages(chapter) {
       const domain = ctx.domain();
       const url = toAbsoluteUrl(chapter.url, domain);
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const pages = doc
         .select("img.js-page")
         .map((i) => i.absUrl("data-src") ?? i.absUrl("src"))
@@ -189,7 +187,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/search?q=a`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       const values = doc
         .select("input[name='genre']")
         .map((i) => i.attr("value"))

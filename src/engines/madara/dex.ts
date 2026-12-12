@@ -8,8 +8,6 @@
 import {
   cookies,
   errors,
-  html,
-  http,
   log,
   signals,
   siteCheck,
@@ -28,6 +26,7 @@ import {
 import { AsyncMutex } from "../../lib/async";
 import { asciiLower } from "../../lib/text";
 import { hostOf, urlEncode } from "../../lib/url";
+import { fetchDoc } from "../../lib/dom";
 
 /** Even with access, the CDN answers 403 unless the request carries a browser's image headers. */
 const IMAGE_HEADERS: Record<string, string> = {
@@ -105,7 +104,7 @@ function genreIds(tags: Tag[], form: Tag[]): string[] {
   return ids;
 }
 
-export interface DexSession {
+interface DexSession {
   genreForm(): Promise<Tag[]>;
   pages(chapter: Chapter): Promise<PageInput[]>;
   ensure(retryingRecentFailure: boolean): Promise<boolean>;
@@ -135,7 +134,7 @@ export function createDexSession(
   async function genreForm(): Promise<Tag[]> {
     if (genreFormCache !== null) return genreFormCache;
     const url = `https://${ctx.domain()}/all/`;
-    const doc = html.parse(await http.getText(url), url);
+    const doc = await fetchDoc(url);
     const form = genres(doc);
     // An empty form isn't kept.
     if (form.length > 0) genreFormCache = form;

@@ -1,7 +1,7 @@
 import { defineSource, errors, text, type MangaInput, type SortOrder, type Tag } from "hondana";
 import { strictBase64Decode } from "../lib/codec";
 import { fetchDoc } from "../lib/dom";
-import { get, isObject, parseJsonBytes, strOf } from "../lib/json";
+import { get, isObject, parseJsonBytes } from "../lib/json";
 import { queryText, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 

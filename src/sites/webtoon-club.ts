@@ -15,8 +15,8 @@ import {
 } from "hondana";
 import { get, intOf, strOf } from "../lib/json";
 import { requirePages } from "../lib/chapters";
-import { attrOpt, textOpt } from "../lib/dom";
-import { formatNumber, trimSpaces, uniqueBy } from "../lib/text";
+import { attrOpt, fetchDoc, textOpt } from "../lib/dom";
+import { cmp, formatNumber, parseF64, trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /**
@@ -139,7 +139,7 @@ export default defineSource((ctx) => {
       const slug = strOf(row, "slug");
       if (id === undefined || slug === undefined || slug === "") continue;
       const numField = strOf(row, "chapterNumber");
-      const parsed = numField !== undefined && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(numField) ? Number(numField) : undefined;
+      const parsed = numField === undefined ? undefined : parseF64(numField);
       const rawNum = get(row, "chapterNumber");
       const number = Math.fround(parsed ?? (typeof rawNum === "number" ? rawNum : 0));
       const rawTitle = strOf(row, "title");
@@ -153,7 +153,7 @@ export default defineSource((ctx) => {
         uploadDate: date === undefined ? 0 : dates.parseIsoStrict(date, true),
       });
     }
-    out.sort((a, b) => ((a.number ?? 0) < (b.number ?? 0) ? -1 : (a.number ?? 0) > (b.number ?? 0) ? 1 : 0));
+    out.sort((a, b) => cmp(a.number ?? 0, b.number ?? 0));
     return out;
   }
 
@@ -223,7 +223,7 @@ export default defineSource((ctx) => {
 
     async getFilterOptions() {
       const url = `https://${ctx.domain()}/genres`;
-      const doc = html.parse(await http.getText(url), url);
+      const doc = await fetchDoc(url);
       return {
         availableTags: uniqueBy(genreTags(doc), (t) => t.id),
         availableStates: STATES,

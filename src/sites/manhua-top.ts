@@ -17,7 +17,7 @@ import { get, intOf, strOf } from "../lib/json";
 import { PAGE_FETCH_LIMIT, chunked, join2 } from "../lib/async";
 import { requirePages } from "../lib/chapters";
 import { textOpt } from "../lib/dom";
-import { trimSpaces, uniqueBy } from "../lib/text";
+import { cmp, parseF64, trimSpaces, uniqueBy } from "../lib/text";
 import { toAbsoluteUrl, urlEncode } from "../lib/url";
 
 /** ManhuaTop: JSON routes that take the page's own path as `path=`; details come from the HTML page. */
@@ -62,7 +62,7 @@ function listPath(offset: number, order: SortOrder, filter: ListFilter): string 
   if (type !== undefined) query.push(`manga_type=${type}`);
   const status = filter.states.map(statusSlug).find((s) => s !== undefined);
   if (status !== undefined) query.push(`status=${status}`);
-  const genres = filter.tags.map((t) => t.id).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const genres = filter.tags.map((t) => t.id).sort(cmp);
   genres.length = Math.min(genres.length, MAX_GENRES);
   if (genres.length > 0) query.push(`genre=${genres.join(",")}`);
   return query.length === 0 ? path : `${path}?${query.join("&")}`;
@@ -181,7 +181,7 @@ export default defineSource((ctx) => {
       }
       const authors = uniqueBy([...metadata("Author"), ...metadata("Artist")], (p) => p);
       const ratingText = textOpt(doc.first(".detail-stats .card-rating"));
-      const ratingNumber = ratingText !== undefined && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(ratingText) ? Number(ratingText) : undefined;
+      const ratingNumber = ratingText === undefined ? undefined : parseF64(ratingText);
       const coverRaw = doc.first(".detail-cover img")?.imageSrc();
       const cover = coverRaw === null || coverRaw === undefined ? undefined : toAbsoluteUrl(coverRaw, domain);
       const status = textOpt(doc.first(".detail-stats .status-badge"));
@@ -242,7 +242,7 @@ export default defineSource((ctx) => {
         if (get(root, "hasMore") !== true) break;
       }
       const key = (t: Tag) => t.title.toLowerCase();
-      tags.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+      tags.sort((a, b) => cmp(key(a), key(b)));
       return { availableTags: tags, availableStates: STATES, availableContentTypes: TYPES };
     },
   };

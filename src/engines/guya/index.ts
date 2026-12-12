@@ -9,7 +9,7 @@ import {
   type PageInput,
   type SortOrder,
 } from "hondana";
-import { parseF32, parseInt32 } from "../../lib/text";
+import { cmp, parseF32, parseInt32 } from "../../lib/text";
 import { get, isObject, numOf, strOf } from "../../lib/json";
 
 /** Guya reader engine: one call returns the whole catalogue. No per-site settings. */
@@ -42,7 +42,7 @@ export default defineSource((ctx) => {
     }
     // Alphabetical first (stable), then newest-updated first for UPDATED.
     const key = (m: MangaInput) => m.title.toLowerCase();
-    list.sort((a, b) => (key(a.manga) < key(b.manga) ? -1 : key(a.manga) > key(b.manga) ? 1 : 0));
+    list.sort((a, b) => cmp(key(a.manga), key(b.manga)));
     if (order === "UPDATED") list.sort((a, b) => b.updated - a.updated);
     return list.map((x) => x.manga);
   }
@@ -131,7 +131,7 @@ export default defineSource((ctx) => {
       const folder = strOf(entry, "folder");
       const groups = get(entry, "groups");
       if (folder === undefined || !isObject(groups)) throw noPages();
-      const groupKey = Object.keys(groups).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0];
+      const groupKey = Object.keys(groups).sort(cmp)[0];
       if (groupKey === undefined) throw noPages();
       const files = groups[groupKey];
       if (!Array.isArray(files) || !files.every((f): f is string => typeof f === "string")) throw noPages();
