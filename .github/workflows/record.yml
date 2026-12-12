@@ -1,0 +1,103 @@
+name: record
+
+# Records the fixtures (live requests, one source at a time) and pushes them to the private repo
+# roxx-dev/Hondana-Fixtures. Run it by hand: Actions > record > Run workflow.
+# Needs the repository secrets HONDANA_READ_TOKEN (read Hondana) and FIXTURES_TOKEN (read/write
+# Hondana-Fixtures). Hondana-Fixtures must have at least one commit, or its checkout fails.
+# Sources the runner's network can't reach are retried through Tor (when `tor` is on); those
+# recordings are marked as proxied. The job summary lists source ids and statuses only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Source ids, separated by spaces (empty = every source)
+        type: string
+        default: ""
+      tor:
+        description: Retry unreachable sources through Tor
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-fixtures
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check out Hondana (the runtime)
+        uses: actions/checkout@v7
+        with:
+          repository: roxx-dev/Hondana
+          token: ${{ secrets.HONDANA_READ_TOKEN }}
+          path: .hondana-runtime
+          persist-credentials: false
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .hondana-runtime
+
+      - name: Build the hondana CLI
+        working-directory: .hondana-runtime
+        run: cargo build -p hondana-cli --release
+
+      - name: Install and start Tor
+        if: inputs.tor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tor
+          sudo systemctl start tor
+
+      - name: Check out the fixtures
+        uses: actions/checkout@v7
+        with:
+          repository: roxx-dev/Hondana-Fixtures
+          token: ${{ secrets.FIXTURES_TOKEN }}
+          path: fixtures
+
+      - name: Record
+        env:
+          HONDANA: ${{ github.workspace }}/.hondana-runtime/target/release/hondana
+          FIXTURES_DIR: ${{ github.workspace }}/fixtures
+          IDS: ${{ inputs.ids }}
+          USE_TOR: ${{ inputs.tor }}
+        run: |
+          set -f
+          args=()
+          for id in $IDS; do args+=("$id"); done
+          if [ "$USE_TOR" = "true" ]; then args+=(--tor); fi
+          npm run record -- "${args[@]}"
+
+      - name: Commit and push the fixtures
+        if: ${{ !cancelled() }}
+        working-directory: fixtures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed; no commit."
+            exit 0
+          fi
+          n=$(git diff --cached --name-only | cut -d/ -f1 | sort -u | wc -l | tr -d ' ')
+          git commit -m "Record $n sources"
+          git push

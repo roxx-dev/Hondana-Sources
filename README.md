@@ -86,3 +86,9 @@ hondana check <id> --index dist --unsigned
 ```
 
 `--unsigned` skips the signature check, for a local build that isn't signed yet.
+
+### Replay tests
+
+`npm run record -- [ids…] [--tor|--proxy URL]` keeps live responses of each source under `fixtures/` (gitignored; the
+shared set lives in the private Hondana-Fixtures repo), and `npm test -- [ids…] [--update]` replays them offline against
+`dist/` and compares with the recorded output. Both need the CLI (`$HONDANA`, else `hondana` on `PATH`); CI runs `npm test`.
